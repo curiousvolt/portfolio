@@ -12,6 +12,7 @@ const blog = defineCollection({
       tags: z.array(z.string()).optional(),
       authors: z.array(z.string()).optional(),
       draft: z.boolean().optional(),
+      vivi: z.object({ rating: z.number().int().min(1).max(5), line: z.string() }).optional(),
     }),
 })
 

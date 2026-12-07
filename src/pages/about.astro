@@ -11,7 +11,10 @@ const media = await getCollection('media')
 const currentUrl = Astro.url;
 
 import { GITHUB_REPOS } from '@/consts'
-let githubData = { repos: GITHUB_REPOS, stars: '3.2k+', forks: '600+' };
+// Retired projects that shouldn't resurface on the GitHub tab
+const HIDDEN_REPOS = ['donatenow', 'govind-bhavan']
+const sum = (key: 'stars' | 'forks') => GITHUB_REPOS.reduce((n, r) => n + (parseInt(r[key], 10) || 0), 0)
+let githubData = { repos: GITHUB_REPOS, stars: sum('stars').toString(), forks: sum('forks').toString() };
 
 let graphSvg = null;
 let totalContributions = 100;
@@ -53,13 +56,13 @@ try {
     let stars = 0
     let forks = 0
     const formattedRepos = data
-      .filter((repo: any) => !repo.fork)
+      .filter((repo: any) => !repo.fork && !HIDDEN_REPOS.includes(repo.name.toLowerCase()))
       .map((repo: any) => {
         stars += repo.stargazers_count
         forks += repo.forks_count
         return {
           name: repo.name,
-          description: repo.description || 'No description provided.',
+          description: repo.description || '',
           language: repo.language || 'Documentation',
           stars: repo.stargazers_count.toString(),
           forks: repo.forks_count.toString(),
@@ -83,10 +86,10 @@ try {
 
 <Layout canonicalUrl={currentUrl}>
   <PageHead slot="head" title="About" />
-  <section class="min-h-screen">
-     <div class="mb-6 sm:mb-8">
-       <Breadcrumbs items={[{ label: 'About', icon: 'lucide:user' }]} />
-     </div>
-     <AboutContent client:load initialGraphSvg={graphSvg} totalContributions={totalContributions} contributionYear={new Date().getFullYear()} githubData={githubData} sideProjects={sideProjects} media={media} />
-  </section>
+  <div class="flex flex-col min-w-0">
+    <div class="mb-6 sm:mb-8">
+      <Breadcrumbs items={[{ label: 'About', icon: 'lucide:user' }]} />
+    </div>
+    <AboutContent client:load initialGraphSvg={graphSvg} totalContributions={totalContributions} contributionYear={new Date().getFullYear()} githubData={githubData} sideProjects={sideProjects} media={media} />
+  </div>
 </Layout>

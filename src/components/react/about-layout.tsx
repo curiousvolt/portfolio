@@ -5,7 +5,7 @@ import { MediaCard } from './media-card'
 import { SITE } from '@/consts'
 import type { GitHubRepo } from '@/consts'
 import type { CollectionEntry } from 'astro:content'
-import { Folder, Github, Mail, Star, GitFork, Linkedin } from 'lucide-react'
+import { Folder, Github, Mail, Star, GitFork, Linkedin, User, Instagram } from 'lucide-react'
 import { AnimatedResumeIcon } from './AnimatedResumeIcon'
 import { getActiveRole, type UserRole } from '@/lib/role'
 
@@ -29,7 +29,7 @@ export const AboutContent = ({
     if (typeof window !== 'undefined') {
       return getActiveRole()
     }
-    return 'pe'
+    return 'ai'
   })
 
   useEffect(() => {
@@ -49,125 +49,187 @@ export const AboutContent = ({
   const repos = githubData.repos
   const totalStars = githubData.stars
   const totalForks = githubData.forks
+  const hasRepoStats = (parseInt(totalStars, 10) || 0) > 0 || (parseInt(totalForks, 10) || 0) > 0
   const [graphSvg] = useState<string | null>(initialGraphSvg || null)
 
   // Github data is now fetched at build time in about.astro
+  const renderSocialLinks = () => (
+    <>
+      <a
+        href="https://github.com/CuriousVolt"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-secondary/50 flex items-center justify-center hover:bg-secondary border border-border/40 transition-colors duration-200"
+        aria-label="GitHub"
+        title="GitHub"
+      >
+        <Github size={18} className="text-foreground/80 draw-icon transition-colors duration-200 group-hover:text-primary" />
+      </a>
+      <a 
+        href="https://www.linkedin.com/in/curiousvolt" 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="group w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-secondary/50 flex items-center justify-center hover:bg-secondary border border-border/40 transition-colors duration-200"
+        aria-label="LinkedIn"
+        title="LinkedIn"
+      >
+        <Linkedin size={18} className="text-foreground/80 draw-icon transition-colors duration-200 group-hover:text-primary" />
+      </a>
+      <a 
+        href="https://x.com/CuriousVolt" 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="group w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-secondary/50 flex items-center justify-center hover:bg-secondary border border-border/40 transition-colors duration-200"
+        aria-label="X"
+        title="X"
+      >
+        <svg 
+          xmlns="http://www.w3.org/2000/svg" 
+          width={18} 
+          height={18} 
+          viewBox="0 0 24 24" 
+          fill="none" 
+          stroke="currentColor" 
+          strokeWidth="2" 
+          strokeLinecap="round" 
+          strokeLinejoin="round" 
+          className="text-foreground/80 draw-icon transition-colors duration-200 group-hover:text-primary"
+        >
+          <path d="M4 4l11.733 16h4.267l-11.733 -16z" />
+          <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
+        </svg>
+      </a>
+      <a
+        href="https://www.instagram.com/curiousvolt"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-secondary/50 flex items-center justify-center hover:bg-secondary border border-border/40 transition-colors duration-200"
+        aria-label="Instagram"
+        title="Instagram"
+      >
+        <Instagram size={18} className="text-foreground/80 draw-icon transition-colors duration-200 group-hover:text-primary" />
+      </a>
+      <a 
+        href="#" 
+        data-contact="email"
+        onClick={(e) => { 
+          const decoded = atob("bWFpbHRvOml0c2N1cmlvdXN2b2x0QGdtYWlsLmNvbQ==");
+          e.currentTarget.href = decoded;
+        }}
+        onMouseEnter={(e) => { 
+          const decoded = atob("bWFpbHRvOml0c2N1cmlvdXN2b2x0QGdtYWlsLmNvbQ==");
+          e.currentTarget.href = decoded;
+        }}
+        onFocus={(e) => {
+          const decoded = atob("bWFpbHRvOml0c2N1cmlvdXN2b2x0QGdtYWlsLmNvbQ==");
+          e.currentTarget.href = decoded;
+        }}
+        className="group w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-secondary/50 flex items-center justify-center hover:bg-secondary border border-border/40 transition-colors duration-200"
+        aria-label="Email"
+        title="Email"
+      >
+        <Mail size={18} className="text-foreground/80 draw-icon transition-colors duration-200 group-hover:text-primary" />
+      </a>
+    </>
+  )
 
   return (
-    <div className="flex flex-col items-center w-full max-w-5xl mx-auto py-4 px-0">
+    <div className="flex flex-col items-start w-full max-w-5xl mx-auto pb-4 px-0 min-w-0">
       {/* Profile Header */}
-      <div className="flex justify-between items-center w-full mb-6 animate-in fade-in slide-in-from-top-4 duration-700">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="w-12 h-12 sm:w-20 sm:h-20 shrink-0 rounded-full overflow-hidden bg-secondary border border-border/50">
-             <img src="/me.png" alt={SITE.author} fetchPriority="high" loading="eager" decoding="async" className="w-full h-full object-cover" />
+      <div className="w-full motion-safe:animate-fade-in-up">
+        <div className="flex w-fit items-center gap-x-2 text-primary">
+          <User className="size-4 text-primary shrink-0" />
+          <p className="font-mono text-xs sm:text-sm uppercase leading-none text-primary tracking-widest">
+            About Me
+          </p>
+        </div>
+
+        <div className="flex justify-between items-center gap-4 w-full mt-3">
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 shrink-0 rounded-full overflow-hidden bg-secondary border border-border/50">
+              <img src="/me.png" alt={SITE.author} fetchPriority="high" loading="eager" decoding="async" className="w-full h-full object-cover rounded-none" />
+            </div>
+            <h1 className="font-custom font-semibold text-foreground text-4xl sm:text-5xl leading-[1.1] tracking-tight whitespace-nowrap">
+              {SITE.author}
+            </h1>
           </div>
-          <h1 className="font-custom text-2xl sm:text-4xl font-bold tracking-tight">{SITE.author}</h1>
+
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
+            {renderSocialLinks()}
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <p className="text-muted-foreground text-base max-w-2xl mt-4 leading-relaxed w-full break-words whitespace-normal">
+          Hi, I&apos;m {SITE.author.split(' ')[0]}. Pre-final-year electrical engineering student who got distracted by software and never quite came back. I like figuring out what&apos;s worth building, then building it. Lately that means AI agents, LLM tooling, and the product questions around them. Occasionally I take a gadget apart to see what&apos;s inside. It usually goes back together.
+        </p>
+
+        <div className="w-full flex flex-wrap items-center gap-3 mt-6">
           <a 
-            href="#" 
-            data-contact="email"
-            onClick={(e) => { 
-              const decoded = atob("bWFpbHRvOml0c2N1cmlvdXN2b2x0QGdtYWlsLmNvbQ==");
-              e.currentTarget.href = decoded;
-            }}
-            onMouseEnter={(e) => { 
-              const decoded = atob("bWFpbHRvOml0c2N1cmlvdXN2b2x0QGdtYWlsLmNvbQ==");
-              e.currentTarget.href = decoded;
-            }}
-            onFocus={(e) => {
-              const decoded = atob("bWFpbHRvOml0c2N1cmlvdXN2b2x0QGdtYWlsLmNvbQ==");
-              e.currentTarget.href = decoded;
-            }}
-            className="group w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-secondary/50 flex items-center justify-center hover:bg-secondary border border-border/30 transition-colors duration-300"
-            aria-label="Email"
-            title="Email"
-          >
-            <Mail size={18} className="text-foreground/80 draw-icon transition-colors duration-300 group-hover:text-primary" />
-          </a>
-          <a 
-            href="https://www.linkedin.com/in/curiousvolt" 
-            target="_blank" 
+            href={role === 'pm' ? '/resumepm' : '/resume'}
+            data-resume-link="true"
+            title={role === 'pm' ? 'Download Product Manager Resume' : 'Download Resume'}
+            target="_blank"
             rel="noopener noreferrer"
-            className="group w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-secondary/50 flex items-center justify-center hover:bg-secondary border border-border/30 transition-colors duration-300"
-            aria-label="LinkedIn"
-            title="LinkedIn"
+            className="group inline-flex items-center justify-center gap-2 h-10 px-5 border border-border/60 bg-secondary/40 hover:bg-secondary text-foreground text-sm font-semibold rounded-full transition-colors duration-200 shadow-2xs whitespace-nowrap"
           >
-            <Linkedin size={18} className="text-foreground/80 draw-icon transition-colors duration-300 group-hover:text-primary" />
+            <AnimatedResumeIcon size={16} className="text-primary motion-safe:group-hover:scale-110 transition-transform shrink-0" />
+            <span>Download Resume</span>
           </a>
-          <a 
-            href="https://x.com/CuriousVolt" 
-            target="_blank" 
+          <a
+            href="https://substack.com/@curiousvolt"
+            target="_blank"
             rel="noopener noreferrer"
-            className="group w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-secondary/50 flex items-center justify-center hover:bg-secondary border border-border/30 transition-colors duration-300"
-            aria-label="X (Twitter)"
-            title="X (Twitter)"
+            className="group inline-flex items-center justify-center gap-2 h-10 px-5 border border-border/60 bg-secondary/40 hover:bg-secondary text-foreground text-sm font-semibold rounded-full transition-colors duration-200 shadow-2xs whitespace-nowrap"
+            aria-label="Substack"
+            title="Substack"
           >
-            <svg 
-              xmlns="http://www.w3.org/2000/svg" 
-              width={18} 
-              height={18} 
-              viewBox="0 0 24 24" 
-              fill="none" 
-              stroke="currentColor" 
-              strokeWidth="2" 
-              strokeLinecap="round" 
-              strokeLinejoin="round" 
-              className="text-foreground/80 draw-icon transition-colors duration-300 group-hover:text-primary"
-            >
-              <path d="M4 4l11.733 16h4.267l-11.733 -16z" />
-              <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
+            <svg role="img" viewBox="0 0 24 24" width="16" height="16" xmlns="http://www.w3.org/2000/svg" fill="currentColor" className="text-[#FF6719] motion-safe:group-hover:scale-110 transition-transform shrink-0">
+              <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/>
             </svg>
+            <span>Substack</span>
           </a>
         </div>
-      </div>
-      
-      <p className="text-sm sm:text-lg text-foreground/80 leading-relaxed mb-8 w-full animate-in fade-in slide-in-from-bottom-4 duration-700 break-words whitespace-normal" style={{ animationDelay: '150ms', animationFillMode: 'both' }}>
-        Hi! I'm {SITE.author.split(' ')[0]}, a developer and creator based in {SITE.location}. Check out my work below and get to know me a bit through this little site!
-      </p>
 
-      <div className="w-full flex flex-wrap items-center gap-3 mb-10 animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: '200ms', animationFillMode: 'both' }}>
-        <a 
-          href={role === 'pm' ? '/resumepm' : '/resume'}
-          data-resume-link="true"
-          title={role === 'pm' ? 'Download Product Manager Resume' : 'Download Resume'}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group flex items-center gap-2 px-6 py-2.5 border border-border/50 bg-secondary/30 hover:bg-secondary text-foreground text-sm font-bold rounded-full transition-all duration-300 shadow-2xs"
-        >
-          <AnimatedResumeIcon size={16} className="text-primary group-hover:scale-110 transition-transform" />
-          Download Resume
-        </a>
-        <a
-          href="https://substack.com/@curiousvolt"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group flex items-center gap-2 px-5 py-2.5 border border-border/50 bg-secondary/30 hover:bg-secondary text-foreground text-sm font-bold rounded-full transition-all duration-300 shadow-2xs"
-          aria-label="Substack"
-          title="Substack"
-        >
-          <svg role="img" viewBox="0 0 24 24" width="16" height="16" xmlns="http://www.w3.org/2000/svg" fill="currentColor" className="text-[#FF6719] group-hover:scale-110 transition-transform shrink-0">
-            <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/>
-          </svg>
-          <span>Substack</span>
-        </a>
+        {/* Social buttons on their own row on phones so the name stays on one line */}
+        <div className="flex sm:hidden items-center gap-2.5 mt-4 w-full">
+          {renderSocialLinks()}
+        </div>
       </div>
 
-      {/* Main Tabs (Replaced) */}
-      <div className="w-full mt-4 animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: '250ms', animationFillMode: 'both' }}>
-        <div className="flex items-center gap-2 bg-secondary/20 p-1.5 rounded-full mb-12 border border-border/40 w-full max-w-sm mx-auto">
+      {/* Main Tabs */}
+      <div className="w-full mt-10">
+        <div
+          role="tablist"
+          aria-label="Work showcase"
+          className="flex items-center gap-1.5 bg-secondary/40 dark:bg-secondary/30 p-1 rounded-full mb-10 border border-border/60 w-full max-w-sm mx-auto"
+        >
           <button 
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'side'}
             onClick={() => setActiveTab('side')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-full text-sm font-bold transition-all duration-300 ${activeTab === 'side' ? 'bg-background text-foreground border border-border/40' : 'text-muted-foreground hover:text-foreground border border-transparent'}`}
+            className={`flex-1 h-10 px-4 flex items-center justify-center gap-2 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
+              activeTab === 'side'
+                ? 'bg-background text-foreground shadow-sm border border-border/70 ring-1 ring-border/30'
+                : 'text-muted-foreground hover:text-foreground border border-transparent'
+            }`}
           >
-            <Folder size={16} className={activeTab === 'side' ? "text-primary" : ""} /> Weekend Builds
+            <Folder size={16} className={activeTab === 'side' ? 'text-primary shrink-0' : 'shrink-0'} />
+            <span>Weekend Builds</span>
           </button>
           <button 
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'github'}
             onClick={() => setActiveTab('github')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-full text-sm font-bold transition-all duration-300 ${activeTab === 'github' ? 'bg-background text-foreground border border-border/40' : 'text-muted-foreground hover:text-foreground border border-transparent'}`}
+            className={`flex-1 h-10 px-4 flex items-center justify-center gap-2 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
+              activeTab === 'github'
+                ? 'bg-background text-foreground shadow-sm border border-border/70 ring-1 ring-border/30'
+                : 'text-muted-foreground hover:text-foreground border border-transparent'
+            }`}
           >
-            <Github size={16} className={activeTab === 'github' ? "text-primary" : ""} /> GitHub
+            <Github size={16} className={activeTab === 'github' ? 'text-primary shrink-0' : 'shrink-0'} />
+            <span>GitHub</span>
           </button>
         </div>
 
@@ -177,7 +239,7 @@ export const AboutContent = ({
           {activeTab === 'side' && (
             <div className="w-full relative min-h-[400px]">
                {sideProjects.map((project, i) => (
-                 <div key={i} className="animate-in fade-in slide-in-from-bottom-8 duration-700" style={{ animationDelay: `${i * 150}ms`, animationFillMode: 'both' }}>
+                 <div key={i} className="motion-safe:animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
                    <SideProjectCard project={project} />
                  </div>
                ))}
@@ -185,30 +247,32 @@ export const AboutContent = ({
           )}
 
           {activeTab === 'github' && (
-            <div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="blueprint-grid w-full rounded-2xl border border-border/40 p-4 sm:p-6 motion-safe:animate-fade-in">
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-6">
                 <div>
-                  <h4 className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">
+                  <h2 className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">
                     <Github size={16} /> GITHUB BUILDS
-                  </h4>
-                  <p className="text-foreground/80 text-sm sm:text-base">Open-source experiments and tools I've built.</p>
+                  </h2>
+                  <p className="text-foreground/80 text-sm sm:text-base">Code I wrote and, occasionally, finished.</p>
                 </div>
-                <a href="https://github.com/CuriousVolt" target="_blank" className="text-sm font-bold text-foreground hover:underline shrink-0">View all</a>
+                <a href="https://github.com/CuriousVolt" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-10 text-sm font-semibold text-foreground hover:underline shrink-0">View all</a>
               </div>
 
               <>
-                  <div className="flex items-center justify-around bg-card/40 border border-border/40 rounded-2xl p-6 sm:p-8 mb-6 animate-in fade-in slide-in-from-bottom-8 duration-700" style={{ animationDelay: '150ms', animationFillMode: 'both' }}>
+                  {hasRepoStats && (
+                  <div className="flex items-center justify-around bg-card/40 border border-border/40 rounded-2xl p-6 sm:p-8 mb-6">
                       <div className="text-center flex gap-3 sm:gap-4 items-center">
                         <Star className="text-yellow-500" size={24} strokeWidth={2.5} /> 
-                        <div className="flex items-center gap-1 sm:gap-2 text-xl sm:text-2xl font-bold">{totalStars} <span className="text-[10px] sm:text-xs text-muted-foreground font-bold uppercase tracking-widest">Stars</span></div>
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-xl sm:text-2xl font-bold">{totalStars} <span className="text-xs text-muted-foreground font-semibold uppercase tracking-wide">Stars</span></div>
                       </div>
                       <div className="text-center flex gap-3 sm:gap-4 items-center">
                         <GitFork className="text-muted-foreground" size={24} strokeWidth={2.5} /> 
-                        <div className="flex items-center gap-1 sm:gap-2 text-xl sm:text-2xl font-bold">{totalForks} <span className="text-[10px] sm:text-xs text-muted-foreground font-bold uppercase tracking-widest">Forks</span></div>
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-xl sm:text-2xl font-bold">{totalForks} <span className="text-xs text-muted-foreground font-semibold uppercase tracking-wide">Forks</span></div>
                       </div>
                   </div>
+                  )}
 
-                  <div className="mb-12 animate-in fade-in slide-in-from-bottom-8 duration-700" style={{ animationDelay: '250ms', animationFillMode: 'both' }}>
+                  <div className="mb-12">
                     {repos.length > 0 ? repos.map((repo, i) => (
                       <GithubRepoCard key={i} repo={repo} />
                     )) : (
@@ -216,8 +280,8 @@ export const AboutContent = ({
                     )}
                   </div>
 
-                  {/* Mock Contribution Graph Component */}
-                  <div className="w-full border border-border/40 rounded-2xl p-6 bg-card/40 flex flex-col gap-6 items-center animate-in fade-in slide-in-from-bottom-8 duration-700" style={{ animationDelay: '350ms', animationFillMode: 'both' }}>
+                  {/* Contribution Graph Component */}
+                  <div className="w-full border border-border/40 rounded-2xl p-6 bg-card/40 flex flex-col gap-6 items-center">
                     <div className="flex-1 w-full flex flex-col gap-2">
                         <div className="flex items-center justify-between text-sm mb-2">
                           <div className="flex items-center gap-2 font-bold"><Github size={16}/> @curiousvolt <span className="font-normal text-muted-foreground text-xs hidden sm:inline">Contribution Graph</span></div>
@@ -237,7 +301,7 @@ export const AboutContent = ({
                               dangerouslySetInnerHTML={{ __html: graphSvg }} 
                             />
                           ) : (
-                            <div className="text-muted-foreground text-sm font-bold">Failed to load graph</div>
+                            <div className="text-muted-foreground text-sm font-bold">GitHub didn&apos;t pick up. It happens.</div>
                           )}
                         </div>
                     </div>
@@ -249,15 +313,21 @@ export const AboutContent = ({
       </div>
 
       {/* BOTTOM MEDIA ROW */}
-      <div className="w-full mt-24 border-t border-border/40 pt-16 animate-in fade-in duration-1000" style={{ animationDelay: '400ms', animationFillMode: 'both' }}>
-        <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-8 text-center sm:text-left">Recommendations</h3>
+      <div className="w-full mt-20 border-t border-border/40 pt-14 min-w-0">
+        <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-8 text-left">Recommendations</h2>
         
-        <div className="flex items-center gap-4 sm:gap-6 overflow-x-auto pb-6 scrollbar-hide snap-x">
-          {media.map((item, i) => (
-            <div key={i} className="snap-start animate-in fade-in slide-in-from-right-8 duration-700" style={{ animationDelay: `${500 + (i * 100)}ms`, animationFillMode: 'both' }}>
+        <div className="relative w-full min-w-0">
+          <div className="flex items-stretch gap-4 sm:gap-6 overflow-x-auto pb-4 pr-12 sm:pr-16 snap-x snap-mandatory scroll-pl-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {media.map((item, i) => (
+              <div key={i} className="snap-start shrink-0">
                 <MediaCard item={item} />
-            </div>
-          ))}
+              </div>
+            ))}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-20 bg-gradient-to-l from-background via-background/80 to-transparent z-20"
+          />
         </div>
       </div>
     </div>

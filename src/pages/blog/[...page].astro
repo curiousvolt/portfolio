@@ -25,38 +25,45 @@ const currentUrl = Astro.url;
 <Layout canonicalUrl={currentUrl}>
   <PageHead slot="head" title="Blog" />
   
-  <Breadcrumbs
-    items={[
-      { label: 'Blog', href: '/blog', icon: 'lucide:archive' },
-      { label: `Page ${page.currentPage}`, icon: 'lucide:folder-open' },
-    ]}
-  />
-  <section class="mt-12 animate-fade-in-up">
-    <div class="flex w-fit items-center gap-x-2 text-primary">
-        <Icon class="h-4 w-4 text-secondary-foreground animate-pulse" name="lucide:brain" />
-        <p class="shimmer font-mono text-sm uppercase leading-none text-secondary-foreground tracking-widest bg-clip-text">
-          Quick Thoughts
+  <div class="flex flex-col">
+    <div class="mb-6 sm:mb-8">
+      <Breadcrumbs
+        items={[
+          { label: 'Blog', href: '/blog', icon: 'lucide:archive' },
+          { label: `Page ${page.currentPage}`, icon: 'lucide:folder-open' },
+        ]}
+      />
+    </div>
+    <section class="motion-safe:animate-fade-in-up">
+      <div class="flex w-fit items-center gap-x-2 text-primary">
+        <Icon class="size-4 text-primary shrink-0 motion-safe:animate-pulse" name="lucide:brain" />
+        <p class="shimmer font-mono text-xs sm:text-sm uppercase leading-none text-primary tracking-widest bg-clip-text">
+          Notes &amp; Essays
         </p>
-    </div>
-    <h2
-    id="skills-title"
-    class="font-custom text-foreground text-4xl font-bold mt-4"
-    >
-      Blog
-    </h2>
-    <p class="text-muted-foreground text-md mt-4 leading-relaxed">
-      A collection of experiments, strange ideas, and deep dives into how modern technology actually works.
-    </p>
+      </div>
+      <h1
+        class="font-custom font-semibold text-foreground text-4xl sm:text-5xl leading-[1.1] tracking-tight mt-3"
+      >
+        Blog
+      </h1>
+      <p class="text-muted-foreground text-base max-w-2xl mt-4 leading-relaxed">
+        Long-winded notes on AI, products, and whatever I couldn't stop thinking about.
+      </p>
 
-    <div class="flex flex-col gap-y-6 mt-8 mb-4">
-      <Search client:load searchList={searchList} initialPosts={page.data} />
-    </div>
+      <div class="mt-8">
+        <Search client:load searchList={searchList} initialPosts={page.data} />
+      </div>
 
-    <PaginationComponent
-      currentPage={page.currentPage}
-      totalPages={page.lastPage}
-      baseUrl="/blog/"
-      client:load
-    />
-  </section>
+      {page.lastPage > 1 && (
+        <div class="mt-8">
+          <PaginationComponent
+            currentPage={page.currentPage}
+            totalPages={page.lastPage}
+            baseUrl="/blog/"
+            client:load
+          />
+        </div>
+      )}
+    </section>
+  </div>
 </Layout>

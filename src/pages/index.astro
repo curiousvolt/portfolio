@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components'
 import Link from '@/components/Link.astro'
 import PageHead from '@/components/PageHead.astro'
 import BlogCard from '@/components/react/blog-card'
@@ -7,7 +8,7 @@ import { buttonVariants } from '@/components/ui/button'
 import Logo from '@/components/ui/logo'
 import Layout from '@/layouts/Layout.astro'
 import { getRecentPosts, getAllProjects } from '@/lib/data-utils'
-import { SITE } from '@/consts'
+import { SITE, CURRENTLY } from '@/consts'
 import { HeroKineticRole } from '@/components/react/HeroKineticRole'
 import { HeroResumeButton } from '@/components/react/HeroResumeButton'
 
@@ -18,93 +19,124 @@ const currentUrl = Astro.url;
 
 <Layout canonicalUrl={currentUrl}>
   <PageHead slot="head" title="Aman" />
-  <section class="flex flex-col gap-y-12 py-8 w-full max-w-full overflow-hidden">
+  <div class="flex flex-col gap-y-16 sm:gap-y-20 pt-2 sm:pt-4 pb-0 w-full max-w-full">
     <div
-      class="flex flex-col items-center text-center sm:flex-row sm:items-start sm:gap-8 sm:text-left animate-fade-in-up w-full min-w-0"
+      class="flex flex-col items-start text-left sm:flex-row sm:items-center sm:gap-8 lg:gap-10 motion-safe:animate-fade-in-up w-full min-w-0"
     >
-      <div class="relative sm:shrink-0">
+      <div class="relative shrink-0">
         <Logo
-          className="h-auto w-36 object-cover sm:w-44 md:w-52 lg:w-56"
+          client:load
+          className="h-auto w-16 sm:w-40 md:w-48 lg:w-52 object-cover"
         />
       </div>
-      <div class="mt-8 sm:mt-0 sm:max-w-xl w-full min-w-0">
+      <div class="mt-4 sm:mt-0 flex-1 w-full min-w-0">
         <h1
-          class="font-custom text-foreground text-start text-4xl font-extrabold sm:text-5xl truncate"
+          class="font-custom text-foreground text-start text-4xl font-semibold sm:text-5xl text-balance leading-[1.1]"
         >
           {SITE.author}
         </h1>
-        <div class="mt-4 w-full flex justify-start text-start">
+        <div class="mt-3 sm:mt-3.5 w-full flex justify-start text-start">
           <HeroKineticRole client:load />
         </div>
-        <p class="text-md text-foreground mt-4 text-start font-sans whitespace-normal break-words" title="description" aria-label="description">
+        <p class="mt-3.5 sm:mt-4 max-w-[62ch] text-start font-sans text-base sm:text-[17px] leading-relaxed text-foreground/85 whitespace-normal break-words">
           {SITE.description}
         </p>
         <div class="mt-5 flex items-center justify-start gap-3">
           <HeroResumeButton client:load />
         </div>
+        {CURRENTLY.length > 0 && (
+          <div class="mt-5 flex flex-wrap items-center gap-1.5" role="list" aria-label="currently">
+            <span class="inline-flex items-center gap-2 pr-1 font-mono text-[12px] text-foreground/70 select-none" role="listitem">
+              <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                <span class="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 motion-safe:animate-ping"></span>
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-primary"></span>
+              </span>
+              currently
+            </span>
+            {CURRENTLY.map((item, i) => (
+              <span
+                role="listitem"
+                style={`animation-delay: ${200 + i * 110}ms`}
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border/70 bg-muted/40 px-2.5 py-1 font-mono text-[12px] leading-none text-muted-foreground transition-[transform,border-color,color] duration-200 motion-reduce:transition-none hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-primary/40 hover:text-foreground motion-safe:animate-fade-in-up"
+              >
+                <Icon name={`lucide:${item.icon}`} class="size-3 shrink-0 text-primary" aria-hidden="true" />
+                {item.text}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
 
-    <section class="relative animate-fade-in-up delay-200 w-full min-w-0" aria-labelledby="now-title">
-      <div class="flex items-center gap-2">
+    <section class="relative motion-safe:animate-fade-in-up delay-200 w-full min-w-0" aria-labelledby="now-title">
+      <div>
         <h2
           id="now-title"
-          class="font-custom text-foreground text-xl sm:text-2xl font-bold break-words"
-          title="now"
-          aria-label="now"
-          role="heading"
+          class="font-custom text-foreground text-xl sm:text-2xl font-semibold break-words"
         >
-          Now - What I'm Tinkering With
+          Now — What I'm Tinkering With
         </h2>
-      </div>
-      <p class="text-muted-foreground text-sm mb-6 mt-1 whitespace-normal break-words" aria-label="now description">
-        A running showcase of what I'm building, experimenting with, and actively maintaining.
-      </p>
-
-      <div class="relative flex flex-col gap-y-4 sm:gap-y-4.5 w-full min-w-0 pl-4 sm:pl-8 my-3">
-        <!-- Continuous Timeline Line -->
-        <div class="absolute left-[21px] sm:left-[37px] top-6 bottom-6 w-[2px] bg-border/60 z-0"></div>
-        
-        {
-          projects.map((project) => (
-            <div class="relative pl-10 sm:pl-16 z-10 group/timeline w-full min-w-0">
-              <!-- Timeline Dot -->
-              <div class="absolute left-0 top-[24px] -translate-y-1/2 w-3 h-3 rounded-full bg-border ring-4 ring-background transition-colors duration-300 group-hover/timeline:bg-primary z-10"></div>
-              <ProjectTimelineCard project={project} />
-            </div>
-          ))
-        }
+        <p class="text-muted-foreground text-sm mt-1.5 whitespace-normal break-words">
+          What's on the bench right now. Roughly half of it works.
+        </p>
       </div>
 
-      <div class="flex justify-center mt-6" aria-label="view full projects">
-        <Link
-          href="/projects"
-          class={buttonVariants({ variant: 'ghost' }) + ' group'}
-        >
-          View all projects <span
-            class="ml-1.5 transition-transform group-hover:translate-x-1"
-            >&rarr;</span
+      <div class="mt-6">
+        {projects.length === 0 ? (
+          <div class="rounded-xl border border-dashed border-border/80 px-6 py-10 text-center">
+            <p class="text-foreground font-medium text-balance">
+              The workbench is being <span class="whitespace-nowrap">rearranged 🔧</span>
+            </p>
+            <p class="text-muted-foreground text-sm mt-1.5 text-balance">
+              New experiments are on the soldering iron. Check back soon.
+            </p>
+          </div>
+        ) : (
+          <div class="relative flex flex-col gap-y-4 sm:gap-y-4.5 w-full min-w-0 pl-4 sm:pl-8">
+            <!-- Continuous Timeline Line -->
+            <div class="absolute left-[21px] sm:left-[37px] top-6 bottom-6 w-[2px] bg-border/60 z-0"></div>
+
+            {
+              projects.map((project) => (
+                <div class="relative pl-10 sm:pl-16 z-10 group/timeline w-full min-w-0">
+                  <!-- Timeline Dot -->
+                  <div class="absolute left-0 top-[24px] -translate-y-1/2 w-3 h-3 rounded-full bg-border ring-4 ring-background transition-colors duration-300 motion-reduce:transition-none group-hover/timeline:bg-primary z-10"></div>
+                  <ProjectTimelineCard project={project} />
+                </div>
+              ))
+            }
+          </div>
+        )}
+      </div>
+
+      {projects.length > 0 && (
+        <div class="flex justify-center mt-6" aria-label="view full projects">
+          <Link
+            href="/projects"
+            class={buttonVariants({ variant: 'ghost' }) + ' min-h-10 group'}
           >
-        </Link>
-      </div>
+            View all projects <span
+              class="ml-1.5 transition-transform motion-reduce:transition-none group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0"
+              >&rarr;</span
+            >
+          </Link>
+        </div>
+      )}
     </section>
 
-    <section class="flex flex-col gap-y-4 animate-fade-in-up delay-400 w-full min-w-0" aria-labelledby="latest-posts-title" role="region">
-      <div class="relative w-full min-w-0" aria-labelledby="latest-posts-title">
+    <section class="motion-safe:animate-fade-in-up delay-400 w-full min-w-0" aria-labelledby="latest-posts-title" role="region">
+      <div class="relative w-full min-w-0">
         <h2
           id="latest-posts-title"
-          class="font-custom text-foreground text-xl sm:text-2xl font-bold break-words"
-          title="latest blog posts"
-          aria-label="latest blog posts"
+          class="font-custom text-foreground text-xl sm:text-2xl font-semibold break-words"
         >
           Latest Blog Posts
         </h2>
-        <p class="text-muted-foreground text-sm" aria-label="blog description">
-          Here are some of my latest blog posts. You can find more on my blog
-          page.
+        <p class="text-muted-foreground text-sm mt-1.5 whitespace-normal break-words">
+          Things I wrote instead of sleeping.
         </p>
       </div>
-      <ul class="flex flex-col gap-y-4">
+      <ul class="mt-6 flex flex-col gap-y-4">
         {
           blog.map((post) => (
             <li>
@@ -113,17 +145,17 @@ const currentUrl = Astro.url;
           ))
         }
       </ul>
-      <div class="flex justify-center" aria-label="see all posts">
+      <div class="mt-6 flex justify-center" aria-label="see all posts">
         <Link
           href="/blog"
-          class={buttonVariants({ variant: 'ghost' }) + ' group'}
+          class={buttonVariants({ variant: 'ghost' }) + ' min-h-10 group'}
         >
           See all posts <span
-            class="ml-1.5 transition-transform group-hover:translate-x-1"
+            class="ml-1.5 transition-transform motion-reduce:transition-none group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0"
             >&rarr;</span
           >
         </Link>
       </div>
     </section>
-  </section>
+  </div>
 </Layout>

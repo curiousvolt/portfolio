@@ -14,8 +14,8 @@ export const GET: APIRoute = async ({ site }) => {
     const lastBuildDate = posts.length > 0 ? posts[0].data.date : now;
 
     return rss({
-      title: `${SITE.title} - Tech Blog`,
-      description: SITE.description,
+      title: `${SITE.title}: notes by ${SITE.author}`,
+      description: SITE.metaDescription,
       site: site ?? SITE.href.replace(/\/$/, ''),
       trailingSlash: false,
       customData: `

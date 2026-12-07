@@ -1,34 +1,64 @@
 ---
-import { Separator } from '@/components/ui/separator'
 import { SOCIAL_LINKS } from '@/consts'
 import Link from './Link.astro'
 import SocialIcons from './SocialIcons.astro'
+import { buildInfo } from '@/lib/build-info'
+
 ---
 
-<footer class="py-4" aria-label="Footer" role="contentinfo" id="footer">
-  <div
-    class="mx-auto flex max-w-5xl flex-col items-center justify-center gap-y-4 px-4"
-  >
-    <div class="w-full max-w-xs sm:max-w-sm flex items-center justify-center pt-2">
-      <div class="w-32 sm:w-44 h-px bg-gradient-to-r from-transparent via-border to-transparent"></div>
-    </div>
+<footer class="relative isolate pt-2 pb-6 sm:pb-8" aria-label="Footer" role="contentinfo" id="footer">
+  <div class="footer-grid" aria-hidden="true"></div>
+  <div class="relative mx-auto flex max-w-5xl flex-col items-center justify-center gap-y-6 px-5 sm:px-6 lg:px-8">
+    <div class="w-full max-w-[60rem] h-px bg-gradient-to-r from-transparent via-border/80 to-transparent" aria-hidden="true"></div>
     <SocialIcons links={SOCIAL_LINKS} />
-    <div class="flex flex-wrap items-center justify-center gap-x-2 text-center">
-      <span class="text-muted-foreground text-sm" aria-label="copyright">
-        &copy; {new Date().getFullYear()} All rights reserved.
-      </span>
-      <Separator orientation="vertical" className="hidden !h-4 sm:block" />
-      <p class="text-muted-foreground text-sm" aria-label="open-source description">
-        <Link
-          href="https://github.com/curiousvolt/portfolio"
-          class="text-foreground"
-          external
-          underline
-        >
-          Open-source
-        </Link>
-        under MIT license
-      </p>
-    </div>
+    <p class="text-muted-foreground max-w-[22rem] text-center text-sm leading-relaxed sm:max-w-none" aria-label="copyright and license">
+      &copy; {new Date().getFullYear()} &middot; built at IIT Roorkee &middot;{' '}
+      <Link
+        href="https://github.com/curiousvolt/portfolio"
+        class="link-draw text-foreground inline-flex items-center py-1 sm:py-0 [--link-draw-rest:color-mix(in_oklch,var(--foreground)_35%,transparent)]"
+        external
+      >
+        Open-source
+      </Link>{' '}
+      under MIT
+    </p>
+    <p class="text-muted-foreground/60 hover:text-muted-foreground -mt-3 font-mono text-[11px] tracking-tight transition-colors duration-200 focus-within:text-muted-foreground" aria-label="build version">
+      last deployed &middot; {buildInfo.date}
+      {buildInfo.sha && (
+        <>
+          {' '}&middot;{' '}
+          <Link
+            href={`https://github.com/curiousvolt/portfolio/commit/${buildInfo.sha}`}
+            class="link-draw inline-flex items-center py-1 sm:py-0"
+            external
+          >
+            {buildInfo.shortSha}
+          </Link>
+        </>
+      )}
+    </p>
   </div>
 </footer>
+
+
+<style>
+  /* Blueprint grid: bleeds ~7rem above the footer so it has room to read,
+     then dissolves via a radial mask (strongest bottom-centre). */
+  .footer-grid {
+    --grid-major: color-mix(in oklab, var(--foreground) 11%, transparent);
+    --grid-minor: color-mix(in oklab, var(--foreground) 5.5%, transparent);
+    position: absolute;
+    inset: -7rem 0 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+    background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+    background-position: center bottom;
+    -webkit-mask-image: radial-gradient(ellipse 60% 85% at 50% 100%, #000 25%, transparent 78%);
+    mask-image: radial-gradient(ellipse 60% 85% at 50% 100%, #000 25%, transparent 78%);
+  }
+</style>

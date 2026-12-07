@@ -1,16 +1,11 @@
 import { useState, useEffect } from 'react'
-import { getActiveRole, type UserRole } from '@/lib/role'
+import { getActiveRole, getResumeHref, type UserRole } from '@/lib/role'
 import AnimatedResumeIcon from './AnimatedResumeIcon'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 export const HeroResumeButton = ({ className }: { className?: string }) => {
-  const [role, setRole] = useState<UserRole>(() => {
-    if (typeof window !== 'undefined') {
-      return getActiveRole()
-    }
-    return 'pe'
-  })
+  const [role, setRole] = useState<UserRole>('ai')
 
   useEffect(() => {
     setRole(getActiveRole())
@@ -31,10 +26,10 @@ export const HeroResumeButton = ({ className }: { className?: string }) => {
     if (active !== role) {
       setRole(active)
     }
-    e.currentTarget.href = active === 'pm' ? '/resumepm' : '/resume'
+    e.currentTarget.href = getResumeHref(active)
   }
 
-  const href = role === 'pm' ? '/resumepm' : '/resume'
+  const href = getResumeHref(role)
 
   return (
     <a
@@ -44,15 +39,16 @@ export const HeroResumeButton = ({ className }: { className?: string }) => {
       rel="noopener noreferrer"
       onMouseEnter={syncHref}
       onPointerDown={syncHref}
+      onFocus={syncHref}
       onClick={syncHref}
       className={cn(
-        buttonVariants({ variant: 'default', size: 'sm' }),
-        'rounded-full px-4 gap-2 text-xs font-semibold group transition-all duration-300',
+        buttonVariants({ variant: 'default', size: 'default' }),
+        'min-h-10 h-10 rounded-full px-5 gap-2 text-sm font-semibold group transition-all duration-300 motion-reduce:transition-none',
         className
       )}
       title={role === 'pm' ? 'Download Product Manager Resume' : 'Download Resume'}
     >
-      <AnimatedResumeIcon size={14} className="size-3.5 text-primary-foreground" />
+      <AnimatedResumeIcon size={16} className="size-4 text-primary-foreground" />
       <span>Resume</span>
     </a>
   )

@@ -31,43 +31,24 @@ function cleanupHeading(text: string): string {
 
 <nav
   aria-label="Table of contents"
-  class="toc-container hidden xl:flex flex-col w-full max-h-[calc(100vh-8rem)] rounded-xl border bg-card p-4 2xl:p-5 shadow-md transition-all duration-300 select-none"
+  class="toc-container blueprint-grid hidden xl:flex flex-col w-full max-h-[calc(100vh-8.5rem)] rounded-xl border border-border/60 bg-card p-4 shadow-sm transition-colors duration-200 select-none"
 >
-  <div class="shrink-0 flex items-center justify-between pb-3 mb-2 2xl:pb-3.5 2xl:mb-3 border-b border-border/50">
-    <h2 class="text-base 2xl:text-[17px] font-semibold flex items-center gap-2 whitespace-nowrap">
-      <Icon name="lucide:list" class="size-4 2xl:size-[18px] text-primary shrink-0" />
+  <div class="shrink-0 flex items-center pb-3 mb-2 border-b border-border/50">
+    <h2 class="text-sm font-semibold flex items-center gap-2 whitespace-nowrap text-foreground">
+      <Icon name="lucide:list" class="size-4 text-primary shrink-0" />
       <span>Table of Contents</span>
     </h2>
-    <button 
-      type="button"
-      class="toc-jump-trigger relative flex items-center justify-center size-6 2xl:size-7 rounded-full bg-secondary/60 hover:bg-primary/15 border border-border/60 hover:border-primary/40 text-primary shrink-0 transition-colors cursor-pointer group"
-      title="Jump to first section"
-      aria-label="Jump to first section"
-    >
-      <svg 
-        class="toc-arrow-svg size-3.5 2xl:size-4 text-primary shrink-0 pointer-events-none" 
-        viewBox="0 0 24 24" 
-        fill="none" 
-        stroke="currentColor" 
-        stroke-width="2.2" 
-        stroke-linecap="round" 
-        stroke-linejoin="round"
-      >
-        <!-- Straight line descending from top to bottom -->
-        <path class="toc-arrow-stem" d="M12 4.5V17.5" />
-        <!-- Left barb diverging outwards from bottom tip -->
-        <path class="toc-arrow-wing-left" d="M12 17.5L7 12.5" />
-        <!-- Right barb diverging outwards from bottom tip -->
-        <path class="toc-arrow-wing-right" d="M12 17.5L17 12.5" />
-      </svg>
-    </button>
   </div>
 
   <div
     class="flex-1 min-h-0 overflow-y-auto custom-scrollbar -mr-1.5 pr-1.5 overscroll-contain"
   >
+    <div class="toc-trace relative pl-4">
+    <span class="toc-trace-line" aria-hidden="true"></span>
+    <span class="toc-trace-fill" aria-hidden="true"></span>
+    <span class="toc-trace-node" aria-hidden="true"></span>
     <ul
-      class="table-of-contents-list flex list-none flex-col gap-y-1 2xl:gap-y-1.5"
+      class="table-of-contents-list flex list-none flex-col gap-y-1"
     >
       {
         headings.map((heading) => (
@@ -79,7 +60,7 @@ function cleanupHeading(text: string): string {
           >
             <a
               href={`#${heading.slug}`}
-              class="block px-2.5 2xl:px-3 py-1.5 2xl:py-2 text-[12.5px] 2xl:text-[14px] leading-snug 2xl:leading-normal rounded-lg text-foreground/70 transition-all duration-200 hover:text-foreground hover:bg-secondary/50 break-words"
+              class="block px-2.5 py-1.5 text-[13px] leading-snug rounded-lg text-foreground/70 transition-colors duration-200 hover:text-foreground hover:bg-secondary/50 break-words"
               aria-label={`Scroll to ${heading.text}`}
               title={cleanupHeading(heading.text)}
             >
@@ -89,6 +70,7 @@ function cleanupHeading(text: string): string {
         ))
       }
     </ul>
+    </div>
   </div>
 </nav>
 
@@ -120,185 +102,80 @@ function cleanupHeading(text: string): string {
 
     updateVisibleHeadings()
 
+    // Circuit trace: slide the node to the active item and fill the line up to it
+    function updateTrace(link: HTMLElement | null) {
+      document.querySelectorAll<HTMLElement>('.toc-trace').forEach((trace) => {
+        const list = trace.querySelector<HTMLElement>('.table-of-contents-list')
+        if (!list) return
+        let target = link && list.contains(link) ? link : null
+        if (!target) target = list.querySelector<HTMLElement>('li:not([style*="display: none"]) a')
+        if (!target) return
+        // .toc-trace is the offsetParent, so offsetTop is already relative to it
+        const y = target.offsetTop + target.offsetHeight / 2 - 4
+        trace.style.setProperty('--trace-y', `${Math.max(0, y)}px`)
+      })
+    }
+    updateTrace(null)
+
     // Observe tab changes
     const observerTab = new MutationObserver(() => {
       updateVisibleHeadings()
     })
     observerTab.observe(document.documentElement, { attributes: true, attributeFilter: ['data-project-tab'] })
 
-    const headings = document.querySelectorAll('.prose h2, .prose h3, .prose h4')
+    const headings = [...document.querySelectorAll<HTMLElement>('.prose h2[id], .prose h3[id], .prose h4[id]')]
     if (!headings.length) return
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const id = entry.target.getAttribute('id')
-          if (!id) return
-          const links = document.querySelectorAll<HTMLElement>(
-            `.table-of-contents-list li a[href="#${id}"]`
-          )
-          if (!links.length) return
-
-          if (entry.isIntersecting) {
-            document
-              .querySelectorAll('.table-of-contents-list li a')
-              .forEach((l) => l.classList.remove('text-foreground', 'font-semibold', 'bg-secondary/60'))
-            links.forEach((l) => l.classList.add('text-foreground', 'font-semibold', 'bg-secondary/60'))
-          }
-        })
-      },
-      {
-        rootMargin: `-${headerHeight + 20}px 0px -60% 0px`,
+    // Scroll-based tracking (robust to fast scrolls and jumps): the active heading is the
+    // last one above a reading line near the top; at the very bottom, the last heading wins.
+    let activeId = ''
+    const setActive = (id: string) => {
+      if (id === activeId) return
+      activeId = id
+      document
+        .querySelectorAll('.table-of-contents-list li a')
+        .forEach((l) => l.classList.remove('text-foreground', 'font-semibold', 'bg-secondary/60'))
+      const links = document.querySelectorAll<HTMLElement>(`.table-of-contents-list li a[href="#${CSS.escape(id)}"]`)
+      links.forEach((l) => l.classList.add('text-foreground', 'font-semibold', 'bg-secondary/60'))
+      updateTrace(links[0] ?? null)
+    }
+    const update = () => {
+      const visible = headings.filter((h) => h.offsetParent !== null)
+      if (!visible.length) return
+      const line = headerHeight + window.innerHeight * 0.3
+      let current = visible[0]
+      for (const h of visible) {
+        if (h.getBoundingClientRect().top <= line) current = h
+        else break
       }
-    )
-
-    headings.forEach((heading) => observer.observe(heading))
-
-    // Setup jump button to jump smoothly to first heading in active section
-    const jumpButtons = document.querySelectorAll<HTMLElement>('.toc-jump-trigger')
-    jumpButtons.forEach((btn) => {
-      btn.onclick = (e) => {
-        e.preventDefault()
-        const tocContainer = btn.closest('.toc-container')
-        const firstLink = tocContainer?.querySelector<HTMLAnchorElement>(
-          '.table-of-contents-list li:not([style*="display: none"]) a[href^="#"]'
-        )
-        let targetEl: HTMLElement | null = null
-
-        if (firstLink) {
-          const targetId = firstLink.getAttribute('href')?.slice(1)
-          if (targetId) targetEl = document.getElementById(targetId)
-        }
-
-        if (!targetEl) {
-          const allHeadings = Array.from(document.querySelectorAll<HTMLElement>('.prose h2, .prose h3'))
-          targetEl = allHeadings.find((h) => {
-            const isHidden = h.closest('.hidden, [style*="display: none"]') !== null
-            return !isHidden
-          }) || null
-        }
-
-        if (targetEl) {
-          const currentHeader = document.querySelector('header')
-          const headerOffset = currentHeader ? currentHeader.offsetHeight + 24 : 80
-          const elementPosition = targetEl.getBoundingClientRect().top
-          const offsetPosition = elementPosition + window.pageYOffset - headerOffset
-
-          window.scrollTo({
-            top: offsetPosition,
-            behavior: 'smooth'
-          })
-        }
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      if (atBottom && visible[visible.length - 1].getBoundingClientRect().top < window.innerHeight) {
+        current = visible[visible.length - 1]
       }
-    })
+      setActive(current.id)
+    }
+    let raf = 0
+    const onScroll = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        update()
+      })
+    }
+    // setupToc runs on first load and on every astro:page-load: drop the previous listeners
+    const w = window as unknown as { __tocCleanup?: () => void }
+    w.__tocCleanup?.()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    w.__tocCleanup = () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      observerTab.disconnect()
+    }
+    update()
   }
 
   setupToc()
   document.addEventListener('astro:page-load', setupToc)
   document.addEventListener('astro:after-swap', setupToc)
 </script>
-
-<style>
-  .toc-arrow-svg {
-    overflow: visible;
-    animation: toc-arrow-jump 2.8s ease-in-out infinite;
-  }
-
-  .toc-arrow-stem {
-    stroke-dasharray: 14;
-    stroke-dashoffset: 14;
-    animation: toc-draw-stem 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
-
-  .toc-arrow-wing-left,
-  .toc-arrow-wing-right {
-    stroke-dasharray: 8;
-    stroke-dashoffset: 8;
-    animation: toc-draw-wings 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
-
-  /* Faster animation on hover */
-  .toc-jump-trigger:hover .toc-arrow-svg,
-  .toc-jump-trigger:hover .toc-arrow-stem,
-  .toc-jump-trigger:hover .toc-arrow-wing-left,
-  .toc-jump-trigger:hover .toc-arrow-wing-right {
-    animation-duration: 1.8s;
-  }
-
-  /* Stem descends from top to bottom */
-  @keyframes toc-draw-stem {
-    0% {
-      stroke-dashoffset: 14;
-      opacity: 0;
-    }
-    4% {
-      opacity: 1;
-    }
-    28% {
-      stroke-dashoffset: 0;
-      opacity: 1;
-    }
-    82% {
-      stroke-dashoffset: 0;
-      opacity: 1;
-    }
-    94%, 100% {
-      stroke-dashoffset: 0;
-      opacity: 0;
-    }
-  }
-
-  /* Wings diverge outward from bottom tip */
-  @keyframes toc-draw-wings {
-    0%, 26% {
-      stroke-dashoffset: 8;
-      opacity: 0;
-    }
-    28% {
-      opacity: 1;
-    }
-    46% {
-      stroke-dashoffset: 0;
-      opacity: 1;
-    }
-    82% {
-      stroke-dashoffset: 0;
-      opacity: 1;
-    }
-    94%, 100% {
-      stroke-dashoffset: 0;
-      opacity: 0;
-    }
-  }
-
-  /* Micro jump impulse when fully formed */
-  @keyframes toc-arrow-jump {
-    0%, 46% {
-      transform: translateY(0);
-    }
-    52% {
-      transform: translateY(2.5px);
-    }
-    60% {
-      transform: translateY(-0.8px);
-    }
-    66% {
-      transform: translateY(0);
-    }
-    100% {
-      transform: translateY(0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .toc-arrow-svg,
-    .toc-arrow-stem,
-    .toc-arrow-wing-left,
-    .toc-arrow-wing-right {
-      animation: none !important;
-      stroke-dashoffset: 0 !important;
-      opacity: 1 !important;
-      transform: none !important;
-    }
-  }
-</style>

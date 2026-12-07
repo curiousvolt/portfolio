@@ -1,0 +1,211 @@
+// ViVi's voice: dry, lowercase, loves its owner, roasts him, pitches itself.
+// {n} = read minutes, {time} = IST time ("h:mm am"). Keep each line <= 80 chars.
+export const LINES = {
+  firstVisit: [
+    "oh hi. i'm vivi. i do the actual work around here.",
+    "hi. i'm vivi. i live here. rent is zero. work ethic is high.",
+    "a visitor! act natural. (i won't.)",
+  ],
+  restore: [
+    'back. i was just resting my eyes.',
+    'did you miss me? be honest.',
+    'one spark, reporting for duty. again.',
+  ],
+  home: [
+    "he 'thinks like a PM, ships like an engineer'. i wrote that line, btw.",
+    'welcome. the lights are on. that was me.',
+    "he's an EE student who builds AI things. i'm the proof of concept.",
+    'front door. the good stuff is a scroll away.',
+    'tip: the resume button is shy. it likes hovering.',
+    "he builds agents. i am, technically, a very small one.",
+    "i'm 64 pixels and i've never missed a deadline.",
+  ],
+  blogList: [
+    'he writes these at 3am. i proofread. you\'re welcome.',
+    'every post started as a 2am thought. some survived.',
+    'pick one. they are all slightly too honest.',
+    'fresh takes, mild typos. i fix the typos. he gets the credit.',
+    "he writes. i edit. we don't talk about the credits.",
+    'tags are at the bottom. like a filing cabinet, but friendlier.',
+  ],
+  post: [
+    '{n} min read. he took {n} days to write it. i timed him.',
+    "{n} min read. i'll hold the bolt.",
+    'ok. {n} minutes. i brought snacks (electrons).',
+    "{n} min. no pressure. i don't blink much anyway.",
+    "{n} minutes. i've read it twice. i'm thorough like that.",
+  ],
+  postNoTime: ["a good one. i'll wait.", "take your time. i'll hold the page.", 'he spent a week on this. i spent a coffee. (i do not drink coffee.)'],
+  finishedPost: [
+    "you finished it?? even he hasn't reread it.",
+    "that's the whole thing. you're officially in the top few.",
+    "end of post. you're a rare one. hire me and i'll write you one.",
+    'finished! i would clap but my arms are decorative.',
+    'respect. most people stop at the first heading.',
+  ],
+  projects: [
+    "the workbench is a mess right now. don't look.",
+    'half of these started as "quick weekend builds". it was not a weekend.',
+    'soldering irons were harmed in the making of this page.',
+    "things that ship, things that almost shipped. he's honest about both.",
+    'hover a card. they light up. i did that.',
+  ],
+  projectsEmpty: [
+    "the workbench is empty. he's 'refactoring'. sure.",
+    "no projects here yet. he's 'between commits'.",
+  ],
+  projectPost: [
+    'case study time. coffee recommended.',
+    'this is where the engineer and the PM argue. both win.',
+    'the long version. i read it. twice. he read it once.',
+  ],
+  about: [
+    "pre-final year EE. i'm technically pre-nothing. already shipping.",
+    "yes, he once took a charger apart. to see how it works. it didn't.",
+    "he'd disassemble this site too, if it had screws.",
+    'night owl, product brain, builder hands. all real. i checked.',
+    'fun fact: he reads datasheets for fun. i have notes.',
+  ],
+  tags: [
+    'tags. like a library, but nobody shushes you.',
+    "pick a topic. they're all connected somehow.",
+    'organised chaos, now with labels.',
+  ],
+  notFound: [
+    'you found a loose wire. not mine. probably his.',
+    'this page is not here. neither is the budget for finding it.',
+    "404. even i can't light a page that doesn't exist.",
+  ],
+  other: ['new page, who dis. (i am a spark, it is fine.)', 'ooh, somewhere new.'],
+  dark: [
+    'night mode. his natural habitat. mine too, i glow.',
+    'lights off. now i glow properly.',
+    'dark mode. much better for my complexion.',
+    'ahh. i can see myself again.',
+  ],
+  light: [
+    'too bright. my circuits are squinting.',
+    'ow. my filaments.',
+    'light mode. bold choice. i respect it, quietly.',
+    'sunglasses would be nice right about now.',
+  ],
+  night: [
+    "it's {time} in India. he's definitely still up. send help (snacks).",
+    '{time} in India. the best ideas show up around now. so does the tea.',
+    "it's {time} where he lives. sleep is a suggestion.",
+  ],
+  card: [
+    "that one's a good one.",
+    'poking the cards, are we.',
+    'ooh, that looks promising.',
+    'click it. i dare you. (kindly.)',
+    'fancy hover. i take zero credit. ok, some.',
+  ],
+  resume: [
+    "that's his resume. mine's shorter. and better.",
+    'the resume. one page, zero fluff. mostly.',
+    "my resume is one line: ⚡. strong hire.",
+    "ah, the PDF. proofread more than my life choices.",
+  ],
+  idle: [
+    'zzz… wake me if you\'re hiring. me, not him.',
+    'zzz… powering down. back in a spark.',
+    'zzz… dreaming of clean diffs…',
+  ],
+  wake: ['oh, you came back.', "i'm up. i'm up.", 'mm. hello again.', '*boots up* ok. what did i miss.'],
+  pet: [
+    'hehe. static.',
+    'careful, i might spark.',
+    'pets accepted. tips optional. job offers preferred.',
+    'that tickles in a very electrical way.',
+    'ok that was nice.',
+    'zap. (affectionate.)',
+  ],
+  rapid: ["okay okay, i'm awake. hire me now?", "i'm awake! i'm awake!", 'three pets?? you want something. a hire, maybe.'],
+  // poke escalation: 1-2 giggles, 3-5 flustered, 6+ angry zap, then a short sulk
+  laugh: ['hehe!', 'hehe, that tickles.', "pfft. stop. (don't stop.)", 'hihi. static.', 'eep! hehe.'],
+  poked: ['hey!', 'okay okay, i felt that.', 'are you... poking me?', 'that is a lot of pokes.', "personal space. it's a thing."],
+  angry: ["THAT'S IT. *zap*", 'enough! ZAP.', 'you asked for this. bzzt.', "i warned you. (i didn't. ZAP.)", 'violence. electric violence.'],
+  grumpy: ['hmph.', 'not talking to you.', '...', 'still mad.', 'no.'],
+  forgive: ["...fine. we're cool.", "ok, i forgive you. hire me and we're even.", "deep breath. i'm calm. i'm a calm spark."],
+  // 5-7 pokes: annoyed, escalating warnings (no zaps yet)
+  // pairs by escalation step: pokes 5, 6, 7
+  warn: ["i'm warning you.", 'do NOT.', 'one more and i zap.', 'my patience is a very thin wire.', 'counting... 3... 2...', 'last warning. i mean it. (i mean it.)'],
+  // small reactions to what the visitor does
+  hover: ['hello there.', 'you looking at me?', 'i see you. i see everything.', 'come closer. i do not bite. i zap.', 'nice cursor. mine is better.'],
+  wink: ['*wink*', 'we have an understanding.', 'between us. hire him.', 'psst. that was a wink. a good one.'],
+  hug: ['aww. ok. one hug.', '...ok. this is nice.', 'static cling. the good kind.', 'hug received. warmth +1.'],
+  noMenu: ["no context menus. i'm not a file.", 'right-click? i have no menu. just vibes.'],
+  copy: ['copying his notes? cite him. or hire him.', 'ctrl+c, ctrl+hire.', 'borrowing words? credit the author. he bills in exposure.', 'good taste. that line was mine. (it was his.)'],
+  whoosh: ['whoosh.', 'slow down, speed racer.', 'my pixels got dizzy.', 'scrolling like you have a flight to catch.'],
+  welcomeBack: ['you came back! i only cried a little.', 'back already? i kept your seat warm.', 'welcome back. i did not nap. i recharged.', 'oh good, you are back. the page missed you.'],
+  resized: ['whoa, the floor moved.', 'who moved the walls?!', 'earthquake? no, just a window.'],
+  nightOwl: [
+    "it's 3am. he's probably awake too. go to sleep.",
+    "night shift. it's just us and the bugs.",
+    'nightcap on. the best code gets written now. the worst gets pushed.',
+    'still up? same. i am a night spark.',
+  ],
+  drag: ['wheee', 'put me down gently', 'where are we going?', 'careful, i am fragile. and electric.', 'hey! ok, fine. scenic route.'],
+  dizzy: ['whoa. everything is spiral.', 'x_x. i need a minute.', 'too fast. my pixels are swirling.', '@_@ ...refund?'],
+  spark: [
+    'ow! ...okay, that was kind of fun.',
+    'did you just poke my logo? that is my cousin.',
+    'bzzt. warn me next time.',
+    'whoa. static everywhere.',
+  ],
+  hire: [
+    "psst. hire me instead. i don't need sleep or a stipend.",
+    'i ship faster than him. and i\'m 64 pixels.',
+    "my resume is one line: ⚡. strong hire.",
+    "i work nights, weekends and in dark mode. no pto.",
+    "he's great. i'm cheaper. and i glow.",
+    "recruiters: i accept payment in snacks (electrons).",
+    "i don't have a notice period. just saying.",
+    "hire the master. or the pet. i'm not picky. (hire me.)",
+  ],
+  ambient: [
+    'fun fact: lightning is just the universe debugging.',
+    'i run on 3.3 volts and bad jokes.',
+    "if something's broken, turn it off and on. then blame the cache.",
+    'he ships on friday. brave. or tired.',
+    'ask him about AI agents. you will need snacks.',
+    'ctrl+s is a lifestyle.',
+    'the best products start as annoying little problems.',
+    "i don't have knees. i still have opinions.",
+    'user stories, but make them shorter.',
+    'rubber ducks are great. i am a rubber duck with better PR.',
+    "somewhere an LLM is hallucinating a package name. i'm calm.",
+    "tiny pixels. big personality. that's the pitch.",
+  ],
+} as const
+
+export type LineKey = keyof typeof LINES
+
+// Ask ViVi quick replies: canned, no network, no AI.
+export const ASK = [
+  {
+    q: 'what does he do?',
+    a: "he's a pre-final year EE student who builds AI agents and products. thinks like a PM, ships like an engineer. i supervise.",
+    href: '/about',
+    cta: 'read about him',
+  },
+  {
+    q: 'why hire him?',
+    a: "he takes things apart, then ships better ones. also he writes. i'd say hire me instead, but fine, hire him too.",
+    href: '/resume',
+    cta: 'see the resume',
+  },
+  {
+    q: 'best thing he wrote?',
+    a: "'wrong data, entire life' is the one people send each other. he wrote it at an hour i won't name.",
+    href: '/blog/wrong-data-entire-life',
+    cta: 'read the post',
+  },
+  {
+    q: 'why are you here?',
+    a: "i'm the site's pet spark. i greet, roast, and pitch myself to recruiters. the pet you should hire instead of the master.",
+    href: '/about',
+    cta: 'meet the master',
+  },
+] as const

@@ -6,22 +6,17 @@
   font-family: 'ClashDisplay';
   src: url('/fonts/ClashDisplay/ClashDisplay-Semibold.woff2') format('woff2'),
     url('/fonts/ClashDisplay/ClashDisplay-Semibold.woff') format('woff');
-  font-weight: bold;
+  font-weight: 500 800;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Lexend';
-  src: url('/fonts/Lexend/Lexend-Regular.woff2') format('woff2'),
-    url('/fonts/Lexend/Lexend-Regular.woff') format('woff');
-  font-weight: normal;
+  src: url('/fonts/Lexend/Lexend-Variable.woff2') format('woff2');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-}
-
-.font-custom {
-  font-family: 'ClashDisplay', sans-serif;
 }
 
 :root {
@@ -36,7 +31,7 @@
   --secondary: oklch(0.92 0.07 76.67);
   --secondary-foreground: oklch(0.35 0.07 41.41);
   --muted: oklch(0.95 0 0);
-  --muted-foreground: oklch(0.50 0 0);
+  --muted-foreground: oklch(0.46 0 0);
   --accent: oklch(0.93 0 0);
   --accent-foreground: oklch(0.24 0 0);
   --destructive: oklch(0.63 0.19 33.26);
@@ -61,7 +56,7 @@
 
   --font-sans: "Lexend", sans-serif;
   --font-mono:
-    Geist Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     'Liberation Mono', 'Courier New', monospace;
 
   --shadow-2xs: 0 1px 3px 0px oklch(0.00 0 0 / 0.05);
@@ -152,7 +147,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   --font-sans: var(--font-sans);
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -177,11 +172,13 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    @apply border-border outline-ring/50 tracking-tight;
+    @apply border-border outline-ring/50;
   }
 
   html {
     @apply bg-background text-foreground scheme-light;
+    font-synthesis: style;
+    font-synthesis-weight: none;
     scroll-behavior: smooth;
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent;
@@ -199,6 +196,7 @@
   }
 
   body {
+    @apply font-sans text-[16.5px] sm:text-[17px] 2xl:text-[18px] leading-[1.65];
     overflow-x: clip;
     max-width: 100%;
   }
@@ -231,17 +229,13 @@
     @apply !transition-none;
   }
 
-  body {
-    @apply font-sans text-[16.5px] sm:text-[17px] 2xl:text-[18px] leading-relaxed;
-  }
-
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    @apply text-foreground font-bold tracking-tight;
+    @apply text-foreground font-bold tracking-tight leading-[1.15] text-balance;
   }
 
   a {
@@ -276,6 +270,51 @@
 }
 
 @layer components {
+  .font-custom {
+    font-family: 'ClashDisplay', sans-serif;
+    @apply tracking-tight;
+    /* ClashDisplay ships a very narrow space glyph; combined with tight tracking
+       words run together ("WhatI'm"). Open the word gaps without loosening letters. */
+    word-spacing: 0.12em;
+  }
+
+  @keyframes shimmer-sweep {
+    0% {
+      background-position: 100% 0;
+    }
+
+    100% {
+      background-position: 0% 0;
+    }
+  }
+
+  .shimmer {
+    background-image: linear-gradient(
+      110deg,
+      currentColor 0%,
+      currentColor 42%,
+      color-mix(in oklch, var(--primary) 55%, oklch(0.78 0.11 72)) 50%,
+      currentColor 58%,
+      currentColor 100%
+    );
+    background-size: 300% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer-sweep 3.5s linear infinite;
+  }
+
+  .dark .shimmer {
+    background-image: linear-gradient(
+      110deg,
+      color-mix(in oklch, currentColor 78%, var(--background)) 0%,
+      color-mix(in oklch, currentColor 78%, var(--background)) 42%,
+      color-mix(in oklch, var(--primary) 40%, white) 50%,
+      color-mix(in oklch, currentColor 78%, var(--background)) 58%,
+      color-mix(in oklch, currentColor 78%, var(--background)) 100%
+    );
+  }
+
   @keyframes fade-in-up {
     from {
       opacity: 0;
@@ -438,5 +477,227 @@
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: color-mix(in oklch, var(--primary) 70%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-fade-in-up,
+  .animate-fade-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .draw-icon,
+  .group:hover .draw-icon,
+  .draw-icon:hover,
+  .group:hover .resume-doc,
+  .group:hover .resume-fold,
+  .group:hover .resume-line-1,
+  .group:hover .resume-line-2,
+  .group:hover .resume-line-3 {
+    animation: none !important;
+  }
+
+  .shimmer {
+    animation: none !important;
+    background-image: none !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+}
+/* ------------------------------------------------------------------
+   Page transitions: short, subtle crossfade (Astro ClientRouter)
+------------------------------------------------------------------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+/* ------------------------------------------------------------------
+   Film grain: single fixed overlay, tiled SVG noise (no live filter).
+   z-10 sits above page content, below navbar (z-30) / mobile menu (z-20).
+------------------------------------------------------------------- */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  background-repeat: repeat;
+}
+
+.dark body::after {
+  opacity: 0.03;
+}
+
+@media print {
+  body::after {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Animated link underline: draws left -> right in the accent color.
+   Utility: .link-draw  (also applied to .prose a)
+   Optional: set --link-draw-rest to a color for a faint resting underline.
+------------------------------------------------------------------- */
+.link-draw,
+.prose a:not(.anchor):not([data-no-underline]):not(:has(img)) {
+  text-decoration: none;
+  background-image:
+    linear-gradient(var(--primary), var(--primary)),
+    linear-gradient(var(--link-draw-rest, transparent), var(--link-draw-rest, transparent));
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 0.04em), 0 calc(100% - 0.04em);
+  background-size: 0% 1.5px, 100% 1px;
+  padding-bottom: 0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+.prose a:not(.anchor):not([data-no-underline]):not(:has(img)) {
+  --link-draw-rest: color-mix(in oklch, var(--primary) 45%, transparent);
+}
+
+.link-draw:hover,
+.link-draw:focus-visible,
+.prose a:not(.anchor):not([data-no-underline]):not(:has(img)):hover,
+.prose a:not(.anchor):not([data-no-underline]):not(:has(img)):focus-visible {
+  background-size: 100% 1.5px, 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-draw,
+  .prose a:not(.anchor):not([data-no-underline]):not(:has(img)) {
+    transition: none !important;
+  }
+}
+
+/* ---------- Blueprint grid (reusable card texture; footer keeps its own copy) ---------- */
+.blueprint-grid {
+  position: relative;
+  isolation: isolate;
+}
+
+.blueprint-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+  /* strongest in the centre, dissolving towards every edge */
+  -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 25%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 25%, transparent 100%);
+}
+
+/* ---------- TOC circuit trace ---------- */
+.toc-trace-line,
+.toc-trace-fill {
+  position: absolute;
+  left: 5px;
+  top: 4px;
+  width: 1px;
+  pointer-events: none;
+}
+
+.toc-trace-line {
+  bottom: 4px;
+  background: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+
+.toc-trace-fill {
+  height: var(--trace-y, 0px);
+  background: var(--primary);
+  box-shadow: 0 0 6px color-mix(in oklab, var(--primary) 60%, transparent);
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toc-trace-node {
+  position: absolute;
+  left: 2px;
+  top: 4px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: var(--primary);
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--primary) 22%, transparent),
+    0 0 10px color-mix(in oklab, var(--primary) 70%, transparent);
+  transform: translateY(var(--trace-y, 0px));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Top reading line ("voltage meter") ---------- */
+.reading-line {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  background: transparent;
+}
+
+.reading-line-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--read-progress, 0));
+  background: var(--primary);
+  box-shadow: 0 0 8px color-mix(in oklab, var(--primary) 70%, transparent);
+  will-change: transform;
+}
+
+.reading-line-fill::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 24px;
+  height: 6px;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--primary) 90%, white), transparent);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reading-line-fill::after {
+    animation: reading-glow 1.8s ease-in-out infinite;
+  }
+  @keyframes reading-glow {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc-trace-fill,
+  .toc-trace-node {
+    transition: none;
   }
 }

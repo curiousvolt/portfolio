@@ -5,13 +5,14 @@ interface Props {
   title?: string
   description?: string
   image?: string
+  noindex?: boolean
 }
 
-const { title, description = SITE.description, image: customImage } = Astro.props
+const { title, description = SITE.metaDescription, image: customImage, noindex = false } = Astro.props
 
-const defaultSiteTitle = `${SITE.author} | Product Engineer | ${SITE.title}`
+const defaultSiteTitle = `${SITE.author} · thinks PM, ships eng | ${SITE.title}`
 
-// Format title: "Aman Kumar | Product Engineer | CuriousVolt" or "<Title> | CuriousVolt"
+// Format title: "Aman Kumar · thinks PM, ships eng | CuriousVolt" or "<Title> | CuriousVolt"
 const rawTitle = !title || title === SITE.title || title === 'Aman'
   ? defaultSiteTitle
   : `${title} | ${SITE.title}`
@@ -34,7 +35,8 @@ const optimizedDescription = descTrimmed.length > 155
 
 <title>{pageTitle}</title>
 <meta name="description" content={optimizedDescription} />
-<!-- robots set globally in base head to avoid duplicates -->
+<!-- robots set globally in base head; pages can opt out (search engines use the most restrictive) -->
+{noindex && <meta name="robots" content="noindex, follow" />}
 <meta name="language" content={SITE.locale} />
 <link rel="canonical" href={Astro.url} />
 
@@ -89,7 +91,7 @@ const optimizedDescription = descTrimmed.length > 155
       "@type": "Blog",
       "@id": `${SITE.href}/blog#blog`,
       "name": `${SITE.title} Blog`,
-      "description": "Technology blog covering web development, programming, and software engineering topics",
+      "description": "Essays on AI, products, data, and things Aman got curious about.",
       "url": `${SITE.href}/blog`,
       "author": {
         "@type": "Person",

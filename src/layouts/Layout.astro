@@ -5,10 +5,12 @@ import '@/styles/typography.css'
 import Footer from '@/components/Footer.astro'
 import Head from '@/components/Head.astro'
 import Navbar from '@/components/react/navbar'
+import Vivi from '@/components/react/vivi/Vivi'
 import { SITE } from '@/consts'
 import { cn } from '@/lib/utils'
 import SpeedInsights from "@vercel/speed-insights/astro"
 import Analytics from "@vercel/analytics/astro"
+import { ClientRouter } from 'astro:transitions'
 
 const {
   isWide = false
@@ -23,46 +25,67 @@ const {
     
     <!-- Preload critical resources -->
     <link rel="preload" href="/fonts/ClashDisplay/ClashDisplay-Semibold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Lexend/Lexend-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Lexend/Lexend-Variable.woff2" as="font" type="font/woff2" crossorigin />
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- DNS prefetch for external resources -->
     <link rel="dns-prefetch" href="//analytics.ahrefs.com" />
     
+    <ClientRouter />
     <script is:inline data-astro-rerun>
       (function() {
         try {
-          const localStorageTheme = localStorage.getItem('theme');
-          const isDark = 
-            (localStorageTheme === 'dark') || 
-            (!localStorageTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          
-          document.documentElement.classList.toggle('dark', isDark);
-          localStorage.setItem('theme', isDark ? 'dark' : 'light');
-          
-          window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-            if (!localStorage.getItem('theme')) {
-              document.documentElement.classList.toggle('dark', e.matches);
-              localStorage.setItem('theme', e.matches ? 'dark' : 'light');
-            }
-          });
+          function applyTheme() {
+            const stored = localStorage.getItem('theme');
+            const isDark =
+              (stored === 'dark') ||
+              (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.classList.toggle('dark', isDark);
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+          }
+
+          applyTheme();
+
+          // Register listeners once (script re-runs on navigation via data-astro-rerun)
+          if (!window.__themeBound) {
+            window.__themeBound = true;
+
+            // ClientRouter swaps <html> attributes, dropping `.dark`. Stamp the theme onto the
+            // incoming document *before* the swap so there is never a frame without it,
+            // and keep after-swap as a safety net.
+            document.addEventListener('astro:before-swap', (e) => {
+              const stored = localStorage.getItem('theme');
+              const isDark =
+                (stored === 'dark') ||
+                (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
+              e.newDocument.documentElement.classList.toggle('dark', isDark);
+            });
+            document.addEventListener('astro:after-swap', applyTheme);
+
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+              if (!localStorage.getItem('theme')) {
+                document.documentElement.classList.toggle('dark', e.matches);
+                localStorage.setItem('theme', e.matches ? 'dark' : 'light');
+              }
+            });
+          }
         } catch (error) {
           console.warn('Theme setting failed:', error);
         }
       })();
     </script>
-    <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/rss.xml" />
   </Head>
   <body>
     <div class="flex h-fit min-h-screen w-full flex-col gap-y-4 sm:gap-y-6 font-sans">
-      <Navbar client:load />
-      <main class="flex grow flex-col bg-background mt-16 lg:mt-6 animate-fade-in w-full min-w-0" aria-label="Main content" role="main">
+      <Navbar client:load transition:persist="site-navbar" />
+      <Vivi client:idle transition:persist="vivi" />
+      <main class="flex grow flex-col bg-background animate-fade-in w-full min-w-0" aria-label="Main content" role="main">
         <div
           class={cn(
-            'mx-auto flex grow flex-col gap-y-4 sm:gap-y-6 px-3 py-10 sm:py-16 md:py-20 lg:py-24 sm:px-6 lg:px-8 w-full min-w-0',
+            'mx-auto flex grow flex-col gap-y-4 sm:gap-y-6 px-5 sm:px-6 lg:px-8 pt-30 sm:pt-32 lg:pt-36 pb-10 sm:pb-12 lg:pb-14 w-full min-w-0',
             !isWide && 'max-w-5xl'
           )}
         >
@@ -75,6 +98,9 @@ const {
     </div>
     <script>
       import { initAnalytics } from '@/lib/analytics'
+      // Card cursor spotlight: one guarded document listener, survives page transitions.
+      // Loaded here so static (non-hydrated) cards on Home and tag pages also track the cursor.
+      import '@/lib/spotlight'
       initAnalytics()
       document.addEventListener('astro:page-load', () => {
         initAnalytics()

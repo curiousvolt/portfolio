@@ -4,6 +4,8 @@ export const SITE: Site = {
   title: 'CuriousVolt',
   description:
     "I'm an electrical engineer by degree - or so I'm told. That's the \"Volt.\" The \"Curious\" part is me poking my nose into everything else, building products, experimenting, breaking things, and learning along the way. This is what I've picked up from doing, not just academics.",
+  metaDescription:
+    "Aman Kumar: EE student who thinks like a PM and ships like an engineer. Building AI agents, LLM tools, and the odd gadget teardown.",
   href: 'https://www.curiousvolt.is-a.dev',
   author: 'Aman Kumar',
   locale: 'en-US',
@@ -36,16 +38,16 @@ export const SOCIAL_LINKS: SocialLink[] = [
     label: 'LinkedIn',
   },
   {
-    href: 'mailto:itscuriousvolt@gmail.com',
-    label: 'Email',
-  },
-  {
-    href: 'tel:+919034692930',
-    label: 'Phone',
+    href: 'https://x.com/CuriousVolt',
+    label: 'X',
   },
   {
     href: 'https://www.instagram.com/curiousvolt?ref=personal-website',
     label: 'Instagram',
+  },
+  {
+    href: 'mailto:itscuriousvolt@gmail.com',
+    label: 'Email',
   },
   {
     href: '/rss.xml',
@@ -58,7 +60,7 @@ export const ICON_MAP: IconMap = {
   GitHub: 'lucide:github',
   LinkedIn: 'lucide:linkedin',
   Instagram: 'lucide:instagram',
-  Phone: 'lucide:phone',
+  X: 'line-md:twitter-x',
   Email: 'lucide:mail',
   RSS: 'lucide:rss',
 }
@@ -122,19 +124,25 @@ export interface GitHubRepo {
 
 export const GITHUB_REPOS: GitHubRepo[] = [
   {
-    name: 'Gemini-Search',
-    description: 'Perplexity-style AI search built with Gemini 2.0 Flash and Grounding.',
+    name: 'BrandShift-AI',
+    description: 'High-end visual product placement and brand substitution AI suite. Edit images, generate assets, and create videos with context-aware branding.',
     language: 'TypeScript',
-    stars: '2.1k',
-    forks: '416',
-    url: '#'
+    stars: '0',
+    forks: '0',
+    url: 'https://github.com/curiousvolt/BrandShift-AI'
   },
   {
-    name: 'gemma-chat',
-    description: 'Local AI chat and coding agent for Apple Silicon, powered by Gemma 4 via MLX with Ollama support.',
+    name: 'SubscriptionSensei',
+    description: 'Turn your watchlist into a smart, month-by-month streaming subscription plan.',
     language: 'TypeScript',
-    stars: '1.1k',
-    forks: '185',
-    url: '#'
-  }
+    stars: '0',
+    forks: '0',
+    url: 'https://github.com/curiousvolt/SubscriptionSensei'
+  },
+];
+
+// Status chips shown after "currently" in the home hero. icon = lucide icon name. Empty array hides the strip.
+export const CURRENTLY: { icon: string; text: string }[] = [
+  { icon: 'zap', text: 'wiring up AI agents' },
+  { icon: 'compass', text: "figuring out what's worth building" }
 ];

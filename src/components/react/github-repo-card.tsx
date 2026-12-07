@@ -13,9 +13,11 @@ export const GithubRepoCard = ({ repo }: { repo: GitHubRepo }) => {
           <div className="flex items-center gap-1.5"><GitFork size={16} strokeWidth={2.5} /> {repo.forks}</div>
         </div>
       </div>
-      <p className="text-sm text-muted-foreground mb-4 pr-8 line-clamp-2 leading-relaxed">
-        {repo.description}
-      </p>
+      {repo.description && (
+        <p className="text-sm text-muted-foreground mb-4 pr-8 line-clamp-2 leading-relaxed">
+          {repo.description}
+        </p>
+      )}
       <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-widest">
         <span className="w-2.5 h-2.5 rounded-full bg-primary"></span>
         {repo.language}

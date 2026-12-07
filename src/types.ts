@@ -1,6 +1,7 @@
 export type Site = {
   title: string
   description: string
+  metaDescription: string
   href: string
   author: string
   locale: string

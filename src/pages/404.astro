@@ -4,6 +4,7 @@ import PageHead from '@/components/PageHead.astro'
 import { buttonVariants } from '@/components/ui/button'
 import Layout from '@/layouts/Layout.astro'
 import { cn } from '@/lib/utils'
+import { Icon } from 'astro-icon/components'
 
 const currentUrl = Astro.url;
 ---
@@ -11,8 +12,9 @@ const currentUrl = Astro.url;
 <Layout canonicalUrl={currentUrl}>
   <PageHead 
     slot="head" 
-    title="404 - Page Not Found" 
-    description="The page you're looking for couldn't be found. Return to the homepage to explore Aman's latest tech articles, projects, and programming insights."
+    title="404 - Page Not Found"
+    noindex
+    description="This page doesn't exist. Possibly never did. Head back to the homepage and poke around my notes instead."
   />
   
   <!-- Add 404 structured data -->
@@ -30,27 +32,41 @@ const currentUrl = Astro.url;
   })} />
 
   <section
-    class="flex w-full flex-col items-center justify-center gap-y-4 text-center animate-fade-in-up"
+    class="flex w-full flex-col items-center justify-center py-12 sm:py-20 text-center motion-safe:animate-fade-in-up"
   >
-    <div class="max-w-md">
-      <h1 class="mb-4 text-3xl font-medium">404: Page Not Found</h1>
-      <p class="prose mb-4">Oops! The page you're looking for doesn't exist. It might have been moved, deleted, or you entered the wrong URL.</p>
-      <p class="prose text-sm text-muted-foreground">Looking for something specific? Check out my latest projects or head back to the homepage.</p>
+    <div class="flex w-fit items-center gap-x-2 text-primary">
+      <Icon name="lucide:zap-off" class="size-4 text-primary shrink-0" />
+      <p class="font-mono text-xs sm:text-sm uppercase leading-none text-primary tracking-widest">
+        404 &middot; Loose Wire
+      </p>
     </div>
-    <div class="flex flex-col sm:flex-row gap-3">
+
+    <h1 class="font-custom font-semibold text-foreground text-4xl sm:text-5xl leading-[1.1] tracking-tight text-balance mt-3 max-w-xl">
+      Looks like this page wandered off
+    </h1>
+
+    <p class="text-muted-foreground text-base max-w-md mt-4 leading-relaxed">
+      This link goes nowhere. Moved, retired, or a slightly too curious URL.
+    </p>
+
+    <p class="text-muted-foreground/80 text-sm max-w-md mt-2">
+      Head back home, or go read something while I fix the wiring.
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
       <Link
         href="/"
-        class={cn(buttonVariants({ variant: 'default' }), 'flex items-center gap-x-1.5 group transition-all duration-300 hover:shadow-md')}
+        class={cn(buttonVariants({ variant: 'default' }), 'h-11 px-5 flex items-center gap-x-2 group transition-all duration-200 hover:shadow-md')}
       >
-        <span class="transition-transform group-hover:-translate-x-1">&larr;</span>
+        <span class="transition-transform motion-safe:group-hover:-translate-x-1">&larr;</span>
         Back to Home
       </Link>
       <Link
-        href="/projects"
-        class={cn(buttonVariants({ variant: 'outline' }), 'flex items-center gap-x-1.5 transition-all duration-300 hover:bg-secondary')}
+        href="/blog"
+        class={cn(buttonVariants({ variant: 'outline' }), 'h-11 px-5 flex items-center gap-x-2 group transition-all duration-200 hover:bg-secondary')}
       >
-        Explore Projects
-        <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
+        Read the Blog
+        <span class="transition-transform motion-safe:group-hover:translate-x-1">&rarr;</span>
       </Link>
     </div>
   </section>

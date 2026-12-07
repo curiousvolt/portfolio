@@ -12,10 +12,10 @@ interface Props {
 
 const { links } = Astro.props
 
-const isProtected = (label: string) => label === 'Phone' || label === 'Email';
+const isProtected = (label: string) => label === 'Email';
 ---
 
-<ul class="flex flex-wrap gap-2 justify-around w-full mb-4 md:justify-center md:mb-0 md:w-auto" role="list" aria-label="social links">
+<ul class="flex flex-nowrap items-center justify-center gap-1.5 sm:gap-3" role="list" aria-label="social links">
   {
     links.map(({ href, label }) => {
       const obf = isProtected(label) ? Buffer.from(href).toString('base64') : undefined;
@@ -30,7 +30,7 @@ const isProtected = (label: string) => label === 'Phone' || label === 'Email';
             title={label}
             class={cn(
               buttonVariants({ variant: 'ghost', size: 'icon' }),
-              'group text-2xl size-14 lg:size-9 lg:text-base transition-colors duration-200 hover:bg-muted hover:-translate-y-1 contact-link',
+              'group size-10 transition-all duration-200 motion-reduce:transition-none hover:bg-muted motion-safe:hover:-translate-y-0.5 contact-link',
             )}
             target={isProtected(label) ? undefined : "_blank"}
             rel={isProtected(label) ? undefined : "noopener noreferrer"}
@@ -41,7 +41,7 @@ const isProtected = (label: string) => label === 'Phone' || label === 'Email';
                 ICON_MAP[label as keyof typeof ICON_MAP] ||
                 'lucide:message-circle-question'
               }
-              class="size-4 draw-icon"
+              class="size-[18px] sm:size-4 draw-icon motion-reduce:animate-none!"
             />
           </Link>
         </li>
@@ -64,9 +64,16 @@ const isProtected = (label: string) => label === 'Phone' || label === 'Email';
     }
   };
   
-  document.querySelectorAll('.contact-link[data-obf]').forEach(el => {
-    el.addEventListener('mouseenter', decodeLink);
-    el.addEventListener('focus', decodeLink);
-    el.addEventListener('touchstart', decodeLink, {passive: true});
-  });
+  // Re-run on every navigation: the footer is re-rendered with fresh '#' links
+  const initContactLinks = () => {
+    document.querySelectorAll('.contact-link[data-obf]').forEach(el => {
+      // Same function reference => duplicate registrations are ignored
+      el.addEventListener('mouseenter', decodeLink);
+      el.addEventListener('focus', decodeLink);
+      el.addEventListener('touchstart', decodeLink, {passive: true});
+    });
+  };
+
+  initContactLinks();
+  document.addEventListener('astro:page-load', initContactLinks);
 </script>

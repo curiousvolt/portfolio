@@ -47,30 +47,34 @@ const breadcrumbStructuredData = {
 
 <Breadcrumb>
   <BreadcrumbList>
-    <BreadcrumbItem>
-      <BreadcrumbLink href="/" aria-label="Home" title="Home">
+    <BreadcrumbItem className="shrink-0">
+      <BreadcrumbLink
+        href="/"
+        aria-label="Home"
+        title="Home"
+        className="inline-flex items-center justify-center size-10 -ml-3 -my-2 rounded-md"
+      >
         <span class="sr-only">Home</span>
-        <Icon name="lucide:home" class="size-4" />
+        <Icon name="lucide:home" class="size-3.5 shrink-0" />
       </BreadcrumbLink>
     </BreadcrumbItem>
     {
       items.map((item, index) => (
         <>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
+          <BreadcrumbSeparator className="shrink-0" />
+          <BreadcrumbItem className={index === items.length - 1 ? 'min-w-0' : 'shrink-0'}>
             {index === items.length - 1 ? (
-              <BreadcrumbPage>
-                <span class="flex items-center gap-x-2">
-                  {item.icon && <Icon name={item.icon} class="size-4" />}
-                  {item.label}
-                </span>
+              <BreadcrumbPage title={item.label} className="inline-flex items-center gap-x-1.5 min-w-0">
+                {item.icon && <Icon name={item.icon} class="size-3.5 shrink-0" />}
+                <span class="max-w-[18ch] sm:max-w-[36ch] truncate">{item.label}</span>
               </BreadcrumbPage>
             ) : (
-              <BreadcrumbLink href={item.href}>
-                <span class="flex items-center gap-x-2">
-                  {item.icon && <Icon name={item.icon} class="size-4" />}
-                  {item.label}
-                </span>
+              <BreadcrumbLink
+                href={item.href}
+                className="inline-flex items-center gap-x-1.5 min-h-10 -my-2 py-2 whitespace-nowrap"
+              >
+                {item.icon && <Icon name={item.icon} class="size-3.5 shrink-0" />}
+                <span>{item.label}</span>
               </BreadcrumbLink>
             )}
           </BreadcrumbItem>

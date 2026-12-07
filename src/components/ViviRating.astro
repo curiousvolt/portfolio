@@ -1,0 +1,98 @@
+---
+import { Icon } from 'astro-icon/components'
+import { getRects, W, H } from '@/components/react/vivi/sprites'
+import type { FrameSpec } from '@/components/react/vivi/sprites'
+
+interface Props {
+  postId: string
+  vivi?: { rating: number; line: string }
+}
+
+const { postId, vivi } = Astro.props
+
+const FALLBACK: Record<number, string[]> = {
+  5: [
+    'five sparks. aman wrote something good and i have no notes. suspicious.',
+    'flawless. i checked twice, hoping to find a typo. nothing. rude.',
+    'peak aman. enjoy it, it will not happen again.',
+  ],
+  4: [
+    'solid. aman only needed three drafts, which is a personal best.',
+    'good stuff. the fourth spark is for effort, not for his commas.',
+    'i read all of it. voluntarily. that says something.',
+  ],
+  3: [
+    'fine. it is a post. it exists. aman is proud, and that is concerning.',
+    'mid, but the kind of mid you read twice. barely.',
+    'three sparks. aman called it a banger. aman is biased.',
+  ],
+  2: [
+    'two sparks. aman was clearly writing this at 2am again.',
+    'i have questions. mostly about the editing process. mostly about aman.',
+    'it had potential, the same way aman has potential.',
+  ],
+  1: [
+    'one spark. i fell asleep, and i do not even sleep.',
+    'aman, we need to talk. not now. i am napping.',
+    'a bold choice to publish this. truly. one spark.',
+  ],
+}
+
+function hash(s: string) {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+const rating = Math.min(5, Math.max(1, Math.round(vivi?.rating ?? 4)))
+const pool = FALLBACK[rating]
+const line = vivi?.line ?? pool[hash(postId) % pool.length]
+
+const SPEC: Record<number, FrameSpec> = {
+  5: { pose: 'cheer', expr: 'excited', fx: 'sparkle' },
+  4: { pose: 'idle', expr: 'happy' },
+  3: { pose: 'idle', expr: 'smug' },
+  2: { pose: 'think', expr: 'think', fx: 'question' },
+  1: { pose: 'sleep', expr: 'sleepy' },
+}
+const rects = getRects(SPEC[rating])
+---
+
+<aside
+  class="vivi-rating blueprint-grid not-prose flex flex-col items-center gap-4 rounded-2xl border border-border/60 bg-card p-4 text-center shadow-sm transition-[transform,box-shadow,colors] duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-md min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-5 min-[420px]:text-left sm:p-5"
+  aria-label="ViVi's rating of this post"
+>
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    width="64"
+    height={Math.round((64 * H) / W)}
+    class="h-auto w-16 shrink-0"
+    shape-rendering="crispEdges"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {rects.map((r) => <rect x={r.x} y={r.y} width={r.w} height="1" fill={r.fill} shape-rendering="crispEdges" />)}
+  </svg>
+
+  <div class="flex min-w-0 flex-col items-center gap-1.5 min-[420px]:items-start">
+    <p class="text-muted-foreground font-mono text-[11px] font-medium uppercase tracking-[0.18em]">
+      ViVi rates this post
+    </p>
+    <div class="flex items-center gap-0.5" role="img" aria-label={`ViVi rates this post ${rating} out of 5`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Icon
+          name="lucide:zap"
+          class:list={[
+            'size-4 shrink-0',
+            i < rating ? 'fill-primary text-primary' : 'text-muted-foreground/40',
+          ]}
+          aria-hidden="true"
+        />
+      ))}
+    </div>
+    <p class="text-foreground/90 text-balance text-sm leading-snug">{line}</p>
+  </div>
+</aside>

@@ -1,3 +1,4 @@
+import { getActiveRole } from '@/lib/role'
 import { track } from '@vercel/analytics'
 
 export interface AttributionData {
@@ -142,7 +143,7 @@ export function initAnalytics() {
 
     // Track Resume Clicks
     if (href.includes('resume') || target.hasAttribute('data-resume-link')) {
-      const activeRole = localStorage.getItem('curiousvolt_role') || 'pe'
+      const activeRole = getActiveRole()
       track('Resume Click', {
         role: activeRole,
         destination: href,

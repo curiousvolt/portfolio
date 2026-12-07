@@ -12,3 +12,6 @@ pnpm-debug.log*
 teaser.pptx
 ~$teaser.pptx
 .vercel
+
+# private reference material (signature photo, art references), never deployed
+_private/

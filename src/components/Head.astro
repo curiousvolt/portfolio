@@ -71,41 +71,47 @@ import Favicons from './Favicons.astro'
   <Favicons />
 
   <script is:inline>
-    // Client-side role persistence: checks ?role=pm or ?role=pe in sessionStorage
+    // Client-side role persistence: checks ?role=ai|pm in sessionStorage
     (function () {
-      try {
-        if (localStorage.getItem('cv_active_role')) {
-          localStorage.removeItem('cv_active_role');
-        }
-        var params = new URLSearchParams(window.location.search);
-        var r = params.get('role');
-        if (r) {
-          r = r.toLowerCase();
-          if (r === 'pm') {
-            sessionStorage.setItem('cv_active_role', 'pm');
-          } else if (r === 'pe') {
-            sessionStorage.removeItem('cv_active_role');
-          }
-        }
+      if (window.__roleBound) return;
+      window.__roleBound = true;
 
-        var isPM = (r === 'pm') || (sessionStorage.getItem('cv_active_role') === 'pm');
-        if (isPM) {
-          var updateResumeLinks = function() {
+      function applyRole() {
+        try {
+          if (localStorage.getItem('cv_active_role')) {
+            localStorage.removeItem('cv_active_role');
+          }
+          var params = new URLSearchParams(window.location.search);
+          var r = params.get('role');
+          if (r) {
+            r = r.toLowerCase();
+            if (r === 'pm') {
+              sessionStorage.setItem('cv_active_role', r);
+            } else {
+              sessionStorage.removeItem('cv_active_role');
+            }
+          }
+
+          var isPM = (r === 'pm') || (sessionStorage.getItem('cv_active_role') === 'pm');
+          if (isPM) {
             var links = document.querySelectorAll('a[data-resume-link], a[href*="/resume"]');
             links.forEach(function(el) {
               var href = el.getAttribute('href');
-              if (href && !href.includes('resume-pm') && !href.startsWith('#')) {
-                el.setAttribute('href', href.replace('/resume', '/resume-pm'));
+              if (href && !href.includes('resume-pm') && !href.includes('resumepm') && !href.startsWith('#')) {
+                el.setAttribute('href', href.replace('/resume', '/resumepm'));
               }
             });
-          };
-          if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', updateResumeLinks);
-          } else {
-            updateResumeLinks();
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyRole);
+      } else {
+        applyRole();
+      }
+      // Re-apply after every ClientRouter navigation (new page content)
+      document.addEventListener('astro:page-load', applyRole);
     })();
   </script>
 

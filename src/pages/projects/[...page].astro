@@ -24,44 +24,56 @@ const currentUrl = Astro.url;
 
 <Layout canonicalUrl={currentUrl}>
   <PageHead slot="head" title="Projects" />
-  <Breadcrumbs
-    items={[
-      { label: 'Projects', href: '/projects', icon: 'lucide:folder' },
-    ]}
-  />
-
-  <section class="mt-12 animate-fade-in-up">
-      <div>
-          <div class="flex w-fit items-center gap-x-2 text-primary">
-            <Icon name="lucide:star" class="h-4 w-4 text-yellow-500 animate-pulse" />
-            <p class="shimmer font-mono text-sm uppercase leading-none text-primary tracking-widest bg-clip-text">My Work</p>
-          </div>
-          <h2
-            id="skills-title"
-            class="font-custom text-foreground text-4xl font-bold mt-4"
-          >
-            Projects
-          </h2>
-          <p class="text-muted-foreground text-md max-w-2xl mt-4 leading-relaxed">
-            Things I've built along the way. Experiments, ideas, and projects worth trying out.
-          </p>
-      </div>
-  
-    <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-8 mb-16 items-start">
-      {projectData.map((project) => (
-        <div class="even:sm:mt-14">
-          <ProjectCard project={project} />
-        </div>
-      ))}
-    </div>
-
-    <div class="mt-16 mb-16">
-      <PaginationComponent
-        currentPage={page.currentPage}
-        totalPages={page.lastPage}
-        baseUrl="/projects/"
-        client:load
+  <div class="flex flex-col">
+    <div class="mb-6 sm:mb-8">
+      <Breadcrumbs
+        items={[
+          { label: 'Projects', href: '/projects', icon: 'lucide:folder' },
+        ]}
       />
     </div>
-  </section>
+
+    <section class="motion-safe:animate-fade-in-up">
+      <div>
+        <div class="flex w-fit items-center gap-x-2 text-primary">
+          <Icon name="lucide:star" class="size-4 text-yellow-500 shrink-0 motion-safe:animate-pulse" />
+          <p class="shimmer font-mono text-xs sm:text-sm uppercase leading-none text-primary tracking-widest bg-clip-text">My Work</p>
+        </div>
+        <h1
+          class="font-custom font-semibold text-foreground text-4xl sm:text-5xl leading-[1.1] tracking-tight mt-3"
+        >
+          Projects
+        </h1>
+        <p class="text-muted-foreground text-base max-w-2xl mt-4 leading-relaxed">
+          Things I built to find out if they'd work. Some did.
+        </p>
+      </div>
+    
+      {projectData.length === 0 && (
+        <div class="mt-10 mb-8 rounded-xl border border-dashed border-border/80 px-6 py-16 text-center">
+          <p class="text-foreground text-lg font-medium">Nothing on the shelf right now 🔧</p>
+          <p class="text-muted-foreground text-sm mt-2">Old builds got retired. New experiments are cooking and will land here soon.</p>
+        </div>
+      )}
+
+      <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-8 mb-4 items-start">
+        {projectData.map((project) => (
+          <div class="even:sm:mt-14">
+            <ProjectCard project={project} />
+          </div>
+        ))}
+      </div>
+
+      {page.lastPage > 1 && (
+        <div class="mt-8">
+          <PaginationComponent
+            currentPage={page.currentPage}
+            totalPages={page.lastPage}
+            baseUrl="/projects/"
+            client:load
+          />
+        </div>
+      )}
+    </section>
+  </div>
 </Layout>
