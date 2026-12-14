@@ -54,9 +54,9 @@ const canonicalUrl = new URL(`/blog/${post.id}/`, Astro.site).toString();
     set:html={JSON.stringify(structuredData)}
   />
   <section
-    class="mx-auto w-full max-w-[46rem] xl:max-w-[82rem] flex flex-col gap-y-6 pb-24 xl:pb-0"
+    class="mx-auto w-full max-w-[46rem] xl:max-w-[92rem] flex flex-col gap-y-6"
   >
-    <div class="flex flex-col xl:grid xl:grid-cols-[15rem_minmax(0,46rem)_15rem] xl:gap-10 xl:justify-center motion-safe:animate-fade-in-up">
+    <div class="flex flex-col xl:grid xl:grid-cols-[17rem_minmax(0,46rem)_17rem] xl:gap-8 2xl:grid-cols-[20rem_minmax(0,46rem)_20rem] 2xl:gap-10 xl:justify-center motion-safe:animate-fade-in-up">
       <div class="hidden xl:block"></div>
       <div class="flex flex-col">
         <div class="mb-6 sm:mb-8">
@@ -107,7 +107,7 @@ const canonicalUrl = new URL(`/blog/${post.id}/`, Astro.site).toString();
                       href={`/tags/${tag}`}
                       class={cn(
                         badgeVariants({ variant: 'secondary' }),
-                        'min-h-7 px-2.5 py-1 text-[13px] leading-none rounded-full'
+                        'min-h-7 px-2.5 py-1 text-[13px] leading-none rounded-full transition-[transform,border-color,background-color,color] duration-200 hover:border-primary/40 motion-safe:hover:-translate-y-0.5'
                       )}
                     >
                       <Icon name="lucide:hash" class="size-3 shrink-0" />
@@ -127,7 +127,7 @@ const canonicalUrl = new URL(`/blog/${post.id}/`, Astro.site).toString();
       <div class="hidden xl:block"></div>
     </div>
 
-    <div class="flex flex-col gap-y-6 xl:grid xl:grid-cols-[15rem_minmax(0,46rem)_15rem] xl:gap-10 xl:justify-center">
+    <div class="flex flex-col gap-y-6 xl:grid xl:grid-cols-[17rem_minmax(0,46rem)_17rem] xl:gap-8 2xl:grid-cols-[20rem_minmax(0,46rem)_20rem] 2xl:gap-10 xl:justify-center">
       <div class="hidden xl:block">
         <div class="xl:sticky xl:top-28 max-h-[calc(100vh-8.5rem)] flex flex-col">
           {headings.length > 0 && <TableOfContents headings={headings} />}
@@ -139,9 +139,11 @@ const canonicalUrl = new URL(`/blog/${post.id}/`, Astro.site).toString();
           <Content />
         </article>
 
-        <ViviRating postId={post.id} vivi={post.data.vivi} />
+        <div data-reveal>
+          <ViviRating postId={post.id} vivi={post.data.vivi} />
+        </div>
 
-        <div id="post-navigation">
+        <div id="post-navigation" data-reveal style="--reveal-delay: 60ms">
           <PostNavigation prevPost={prev} nextPost={next} />
         </div>
       </div>
@@ -149,7 +151,7 @@ const canonicalUrl = new URL(`/blog/${post.id}/`, Astro.site).toString();
       <div class="hidden xl:block">
         <div class="xl:sticky xl:top-28 max-h-[calc(100vh-8.5rem)] flex flex-col">
           <aside class="flex flex-col">
-            <div class="share-card blueprint-grid flex flex-col gap-3 rounded-xl border border-border/60 bg-card p-4 shadow-sm transition-colors duration-200">
+            <div class="share-card flex flex-col gap-3 rounded-xl border border-border/60 bg-card p-4 shadow-sm transition-colors duration-200">
               <div class="shrink-0 flex items-center pb-3 border-b border-border/50 select-none">
                 <h2 class="text-sm font-semibold flex items-center gap-2 whitespace-nowrap text-foreground">
                   <Icon name="lucide:share-2" class="size-4 text-primary shrink-0" />
@@ -164,7 +166,7 @@ const canonicalUrl = new URL(`/blog/${post.id}/`, Astro.site).toString();
                   rel="noopener noreferrer"
                   title="Share on X"
                   aria-label="Share on X"
-                  class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-10 group')}
+                  class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-10 group transition-[transform,border-color,background-color,color,box-shadow] duration-200 motion-safe:hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xs')}
                 >
                   <Icon name="line-md:twitter-x" class="size-4 draw-icon group-hover:text-primary transition-colors duration-200" />
                 </Link>
@@ -174,9 +176,9 @@ const canonicalUrl = new URL(`/blog/${post.id}/`, Astro.site).toString();
                   rel="noopener noreferrer"
                   title="Share on LinkedIn"
                   aria-label="Share on LinkedIn"
-                  class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-10 group')}
+                  class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-10 group transition-[transform,border-color,background-color,color,box-shadow] duration-200 motion-safe:hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xs')}
                 >
-                  <Icon name="line-md:linkedin" class="size-4 draw-icon group-hover:text-primary transition-colors duration-200" />
+                  <Icon name="lucide:linkedin" class="size-4 draw-icon group-hover:text-primary transition-colors duration-200" />
                 </Link>
                 <Link
                   href={`https://wa.me/?text=${encodeURIComponent(canonicalUrl)}`}
@@ -184,7 +186,7 @@ const canonicalUrl = new URL(`/blog/${post.id}/`, Astro.site).toString();
                   rel="noopener noreferrer"
                   title="Share on WhatsApp"
                   aria-label="Share on WhatsApp"
-                  class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-10 group')}
+                  class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-10 group transition-[transform,border-color,background-color,color,box-shadow] duration-200 motion-safe:hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xs')}
                 >
                   <Icon name="mdi:whatsapp" class="size-4 draw-icon group-hover:text-primary transition-colors duration-200" />
                 </Link>
@@ -193,7 +195,7 @@ const canonicalUrl = new URL(`/blog/${post.id}/`, Astro.site).toString();
                   data-url={canonicalUrl}
                   title="Copy link"
                   aria-label="Copy link"
-                  class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'copy-link-btn size-10 group cursor-pointer')}
+                  class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'copy-link-btn size-10 group cursor-pointer transition-[transform,border-color,background-color,color,box-shadow] duration-200 motion-safe:hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xs')}
                 >
                   <Icon name="lucide:link" class="copy-icon-default size-4 group-hover:text-primary transition-colors duration-200" />
                   <Icon name="lucide:check" class="copy-icon-success size-4 text-emerald-500 hidden" />
@@ -218,7 +220,7 @@ const canonicalUrl = new URL(`/blog/${post.id}/`, Astro.site).toString();
     <Button
       variant="outline"
       size="icon"
-      className="group fixed right-8 bottom-8 z-50 hidden size-11"
+      className="group fixed right-8 bottom-8 z-50 hidden size-11 transition-[transform,border-color,box-shadow,background-color] duration-200 motion-safe:hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
       id="scroll-to-top"
       title="Scroll to top"
       aria-label="Scroll to top"

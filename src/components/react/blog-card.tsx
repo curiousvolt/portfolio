@@ -60,7 +60,7 @@ const BlogCardJSX = ({ entry, variant = "list" }: { entry: CollectionEntry<'blog
   }
 
   return (
-    <div data-spotlight className="group relative isolate rounded-2xl border border-border/60 bg-card p-2.5 transition-all duration-300 ease-out hover:border-border hover:bg-secondary/30 hover:shadow-md motion-safe:hover:-translate-y-0.5">
+    <div data-spotlight className="group relative isolate rounded-2xl border border-border/60 bg-card p-2.5 transition-all duration-300 ease-out hover:border-primary/40 hover:shadow-lg motion-safe:hover:-translate-y-1">
       <span aria-hidden="true" className={SPOTLIGHT_GLOW_CLASS} />
       <a
         href={`/${entry.collection}/${entry.id}`}

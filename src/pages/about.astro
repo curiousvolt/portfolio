@@ -5,7 +5,9 @@ import { AboutContent } from '@/components/react/about-layout'
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import { getCollection } from 'astro:content'
 
-const sideProjects = await getCollection('sideProjects')
+const sideProjects = (await getCollection('sideProjects')).sort(
+  (a, b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0)
+)
 const media = await getCollection('media')
 
 const currentUrl = Astro.url;
@@ -63,7 +65,7 @@ try {
         return {
           name: repo.name,
           description: repo.description || '',
-          language: repo.language || 'Documentation',
+          language: repo.language || '',
           stars: repo.stargazers_count.toString(),
           forks: repo.forks_count.toString(),
           url: repo.html_url,

@@ -18,7 +18,6 @@ import { pluginFrames } from 'astro-expressive-code'
 import rehypeKatex from 'rehype-katex'
 
 import tailwindcss from "@tailwindcss/vite";
-import vercel from '@astrojs/vercel';
 
 function rehypeDemoteH1AndStripTitle() {
   return (tree: any) => {
@@ -47,12 +46,12 @@ function rehypeDemoteH1AndStripTitle() {
 }
 
 export default defineConfig({
-  site: 'https://www.curiousvolt.is-a.dev',
+  site: 'https://curiousvolt.com',
 
   redirects: {
     '/resume': '/resume.pdf',
-    '/resumepm': '/resumepm.pdf',
-    '/resume-pm': '/resumepm.pdf',
+    '/resumepm': '/resume.pdf',
+    '/resume-pm': '/resume.pdf',
   },
 
   integrations: [expressiveCode({
@@ -119,5 +118,4 @@ export default defineConfig({
     remarkPlugins: [remarkMath, remarkEmoji, remarkSectionize],
   },
 
-  adapter: vercel()
 })

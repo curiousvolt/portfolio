@@ -1,65 +1,33 @@
 import type { CollectionEntry } from 'astro:content'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Music, Film, Gamepad2 } from 'lucide-react'
 
+const TYPE_ICON = { book: BookOpen, music: Music, movie: Film, game: Gamepad2 } as const
+
+// Shelf row: cover on the left, title + author + type on the right
 export const MediaCard = ({ item }: { item: CollectionEntry<'media'> }) => {
-  const data = item.data;
-  const slug = data.title.replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase();
+  const data = item.data
   const hasLink = !!data.url && data.url !== '#'
   const Wrapper = hasLink ? 'a' : 'div'
-  const wrapperProps = hasLink
-    ? { href: data.url, target: '_blank', rel: 'noopener noreferrer' }
-    : {}
+  const wrapperProps = hasLink ? { href: data.url, target: '_blank', rel: 'noopener noreferrer' } : {}
+  const TypeIcon = TYPE_ICON[data.type]
+  const square = data.type === 'music'
   return (
-    <Wrapper {...wrapperProps} className={`block group w-48 sm:w-56 shrink-0 text-left ${hasLink ? 'cursor-pointer' : 'cursor-default'}`}>
-      {/* Image container with bottom-right circular cutout */}
-      <div className={`relative w-full aspect-[4/5] ${hasLink ? 'rounded-br-none' : ''} rounded-[20px] overflow-hidden bg-secondary/30 mb-4 transition-all duration-500`}>
-        <img src={data.image.src} alt={data.title} loading="lazy" decoding="async" className="w-full h-full object-cover rounded-none transition-transform duration-700 motion-safe:group-hover:scale-105" />
-        
-        {/* Exact CSS trick from user's snippet */}
-        <style>{`
-          .cutout-mask-${slug} {
-            border-top-left-radius: 50%;
-          }
-          .cutout-mask-${slug}::before {
-            content: "";
-            position: absolute;
-            bottom: 0.375rem;
-            left: -1.25rem;
-            background: transparent;
-            width: 1.25rem;
-            height: 1.25rem;
-            border-bottom-right-radius: 1.25rem;
-            box-shadow: 0.313rem 0.313rem 0 0.313rem var(--background);
-          }
-          .cutout-mask-${slug}::after {
-            content: "";
-            position: absolute;
-            top: -1.25rem;
-            right: 0.375rem;
-            background: transparent;
-            width: 1.25rem;
-            height: 1.25rem;
-            border-bottom-right-radius: 1.25rem;
-            box-shadow: 0.313rem 0.313rem 0 0.313rem var(--background);
-          }
-        `}</style>
-        
-        {hasLink && (
-        <div className={`absolute -bottom-[0.375rem] -right-[0.375rem] w-[6rem] h-[6rem] bg-background z-10 cutout-mask-${slug}`}>
-          <div className="absolute inset-[0.625rem] bg-secondary rounded-full text-secondary-foreground flex items-center justify-center transition-all duration-300 motion-safe:group-hover:scale-110 group-hover:brightness-95 shadow-sm">
-            <ArrowUpRight size={24} className="draw-icon transition-transform duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" strokeWidth={2.5} />
-          </div>
-        </div>
-        )}
+    <Wrapper
+      {...wrapperProps}
+      className="group flex h-full items-center gap-4 rounded-2xl border border-border/60 bg-card p-3 pr-4 shadow-2xs transition-[border-color,box-shadow,transform] duration-200 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5"
+    >
+      <div className={`shrink-0 overflow-hidden rounded-lg bg-secondary/40 shadow-sm ${square ? 'size-20' : 'w-16 aspect-[2/3]'}`}>
+        <img src={data.image.src} alt="" loading="lazy" decoding="async" className="size-full object-cover rounded-none transition-transform duration-500 motion-safe:group-hover:scale-105" />
       </div>
-
-      {/* Text Content */}
-      <div className="px-2 pb-2">
-        <h3 className="font-semibold font-custom text-xl mb-1.5 text-foreground transition-colors group-hover:text-primary line-clamp-1">{data.title}</h3>
-        <p className="text-sm text-muted-foreground capitalize font-medium">
-          {data.type}
+      <div className="min-w-0 flex-1">
+        <h3 className="font-custom text-base sm:text-lg font-semibold leading-snug text-foreground line-clamp-2">{data.title}</h3>
+        {data.by && <p className="mt-0.5 text-sm text-muted-foreground truncate">{data.by}</p>}
+        <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <TypeIcon className="size-3.5 text-primary" aria-hidden="true" /> {data.type}
         </p>
+        {data.note && <p className="mt-2 text-sm text-foreground/80 leading-relaxed">{data.note}</p>}
       </div>
+      {hasLink && <ArrowUpRight className="size-4 shrink-0 self-start text-muted-foreground group-hover:text-primary transition-colors" aria-hidden="true" />}
     </Wrapper>
   )
 }

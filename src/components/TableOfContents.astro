@@ -31,7 +31,7 @@ function cleanupHeading(text: string): string {
 
 <nav
   aria-label="Table of contents"
-  class="toc-container blueprint-grid hidden xl:flex flex-col w-full max-h-[calc(100vh-8.5rem)] rounded-xl border border-border/60 bg-card p-4 shadow-sm transition-colors duration-200 select-none"
+  class="toc-container hidden xl:flex flex-col w-full max-h-[calc(100vh-8.5rem)] rounded-xl border border-border/60 bg-card p-4 shadow-sm transition-colors duration-200 select-none"
 >
   <div class="shrink-0 flex items-center pb-3 mb-2 border-b border-border/50">
     <h2 class="text-sm font-semibold flex items-center gap-2 whitespace-nowrap text-foreground">
@@ -60,7 +60,7 @@ function cleanupHeading(text: string): string {
           >
             <a
               href={`#${heading.slug}`}
-              class="block px-2.5 py-1.5 text-[13px] leading-snug rounded-lg text-foreground/70 transition-colors duration-200 hover:text-foreground hover:bg-secondary/50 break-words"
+              class="block px-2.5 py-1.5 text-[13px] leading-snug rounded-lg text-foreground/70 transition-[color,background-color,transform] duration-200 hover:text-foreground hover:bg-secondary/50 motion-safe:hover:translate-x-0.5 break-words"
               aria-label={`Scroll to ${heading.text}`}
               title={cleanupHeading(heading.text)}
             >
@@ -117,12 +117,6 @@ function cleanupHeading(text: string): string {
     }
     updateTrace(null)
 
-    // Observe tab changes
-    const observerTab = new MutationObserver(() => {
-      updateVisibleHeadings()
-    })
-    observerTab.observe(document.documentElement, { attributes: true, attributeFilter: ['data-project-tab'] })
-
     const headings = [...document.querySelectorAll<HTMLElement>('.prose h2[id], .prose h3[id], .prose h4[id]')]
     if (!headings.length) return
 
@@ -170,7 +164,6 @@ function cleanupHeading(text: string): string {
     w.__tocCleanup = () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
-      observerTab.disconnect()
     }
     update()
   }

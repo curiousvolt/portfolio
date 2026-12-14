@@ -1,0 +1,20 @@
+---
+# HOW TO ADD A WEEKEND BUILD (shows on /about under "Weekend Builds")
+# 1. Copy this folder and rename it, e.g. src/content/side-projects/pixel-clock/
+#    Folders starting with _ are ignored. There is no limit on builds.
+# 2. Drop an image in the folder and point `image` at it.
+#    isLargeImage: true  -> big tilted cover card (use a tall 2:3 image)
+#    isLargeImage: false -> compact row with a small square icon
+# 3. Fill in the rest. Newest `date` shows first.
+title: 'Build Name'
+description: 'What it is and why you made it, in a sentence or two.'
+image: './cover.png'
+isLargeImage: false
+date: '2026-12-01'
+links:
+  - name: 'Website'
+    url: 'https://example.com'
+  - name: 'Code'
+    url: 'https://github.com/CuriousVolt/build'
+tags: ['weekend', 'hardware']
+---

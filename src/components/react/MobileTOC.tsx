@@ -5,11 +5,9 @@ import type { MarkdownHeading } from 'astro'
 
 export const MobileTOC = ({
   headings,
-  productHeadings,
   title,
 }: {
   headings: MarkdownHeading[]
-  productHeadings?: MarkdownHeading[]
   title?: string
 }) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -18,41 +16,33 @@ export const MobileTOC = ({
   const [isAtEnd, setIsAtEnd] = useState(false)
   const [isPastTitle, setIsPastTitle] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [currentTab, setCurrentTab] = useState<'product' | 'technical'>(() => {
-    if (typeof window !== 'undefined') {
-      const docTab = document.documentElement.getAttribute('data-project-tab') as 'product' | 'technical' | null
-      if (docTab) return docTab
-      const params = new URLSearchParams(window.location.search)
-      const role = params.get('role')?.toLowerCase() || sessionStorage.getItem('cv_active_role')
-      if (role === 'pm') return 'product'
-    }
-    return 'technical'
-  })
-
-  useEffect(() => {
-    const docTab = document.documentElement.getAttribute('data-project-tab') as 'product' | 'technical' | null
-    if (docTab && docTab !== currentTab) setCurrentTab(docTab)
-
-    const handleTabSwitched = (e: Event) => {
-      const customEvent = e as CustomEvent<{ tab: 'product' | 'technical' }>
-      if (customEvent.detail?.tab) {
-        setCurrentTab(customEvent.detail.tab)
-      }
-    }
-
-    window.addEventListener('cv_tab_switched', handleTabSwitched)
-    return () => window.removeEventListener('cv_tab_switched', handleTabSwitched)
-  }, [currentTab])
-
-  const activeHeadings = (currentTab === 'product' && productHeadings && productHeadings.length > 0)
-    ? productHeadings
-    : headings
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.mobileMenuOpen === 'true'
+  )
+  const activeHeadings = headings
 
   const copiedRef = useRef(false)
 
   useEffect(() => {
     copiedRef.current = copied
   }, [copied])
+
+  useEffect(() => {
+    const sync = (open: boolean) => {
+      setMobileMenuOpen(open)
+      if (open) setIsOpen(false)
+    }
+
+    sync(document.documentElement.dataset.mobileMenuOpen === 'true')
+
+    const onMenuToggle = (e: Event) => {
+      const detail = (e as CustomEvent<{ open?: boolean }>).detail
+      sync(Boolean(detail?.open))
+    }
+
+    window.addEventListener('cv:mobile-menu', onMenuToggle)
+    return () => window.removeEventListener('cv:mobile-menu', onMenuToggle)
+  }, [])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -90,13 +80,8 @@ export const MobileTOC = ({
   }, [])
 
   useEffect(() => {
-    // Robust heading detection for both Product and Technical sections
     const updateActiveHeading = () => {
-      const containerSelector = currentTab === 'product' ? '#project-product-content' : '#project-technical-content'
-      const container = document.querySelector(containerSelector)
-      const elements = container
-        ? Array.from(container.querySelectorAll<HTMLElement>('.prose h2, .prose h3, .prose h4'))
-        : Array.from(document.querySelectorAll<HTMLElement>('.prose h2, .prose h3, .prose h4'))
+      const elements = Array.from(document.querySelectorAll<HTMLElement>('.prose h2, .prose h3, .prose h4'))
 
       if (!elements.length) return
 
@@ -123,7 +108,7 @@ export const MobileTOC = ({
 
     window.addEventListener('scroll', updateActiveHeading, { passive: true })
     return () => window.removeEventListener('scroll', updateActiveHeading)
-  }, [currentTab])
+  }, [])
 
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -133,7 +118,7 @@ export const MobileTOC = ({
       url: window.location.href,
     }
 
-    if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare(shareData))) {
       try {
         await navigator.share(shareData)
         return
@@ -149,8 +134,11 @@ export const MobileTOC = ({
       } else {
         const textArea = document.createElement('textarea')
         textArea.value = window.location.href
+        textArea.setAttribute('readonly', '')
+        textArea.style.cssText = 'position:fixed;top:0;left:0;opacity:0'
         document.body.appendChild(textArea)
         textArea.select()
+        textArea.setSelectionRange(0, textArea.value.length)
         ;(document as any).execCommand?.('copy')
         document.body.removeChild(textArea)
       }
@@ -169,7 +157,7 @@ export const MobileTOC = ({
 
   if (!activeHeadings || activeHeadings.length === 0) return null
 
-  const shouldShowBar = isPastTitle && !isAtEnd && !isOpen
+  const shouldShowBar = isPastTitle && !isAtEnd && !isOpen && !mobileMenuOpen
 
   return (
     <div className="xl:hidden">
@@ -182,14 +170,14 @@ export const MobileTOC = ({
             exit={prefersReducedMotion ? { opacity: 0 } : { y: 24, opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0.01 : 0.25, ease: 'easeOut' }}
             style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
-            className="fixed left-[calc(50%+2rem)] -translate-x-1/2 z-50 flex items-center justify-center gap-2.5 w-[calc(100vw-6.25rem)] max-w-[310px]"
+            className="fixed inset-x-0 mx-auto z-50 flex items-center justify-center gap-2.5 w-[calc(100vw-2.5rem)] max-w-[340px]"
           >
             {/* TOC Navigation Pill */}
             <button
               type="button"
               onClick={() => setIsOpen(true)}
               aria-label="Open table of contents"
-              className="flex items-center justify-between gap-2.5 min-h-[44px] h-11 sm:h-12 px-3 sm:px-4 bg-background/90 backdrop-blur-xl border border-border shadow-xl rounded-full text-sm font-medium flex-1 min-w-0 select-none hover:border-primary/40 motion-safe:active:scale-[0.98] transition-all cursor-pointer"
+              className="flex items-center justify-between gap-2.5 min-h-[44px] h-11 sm:h-12 px-3 sm:px-4 bg-background/70 backdrop-blur-xl backdrop-saturate-[1.8] border border-foreground/15 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_8px_24px_rgb(0_0_0/0.18)] rounded-full text-sm font-medium flex-1 min-w-0 select-none hover:border-primary/40 motion-safe:active:scale-[0.98] transition-all cursor-pointer"
             >
               <div className="flex items-center gap-2 sm:gap-2.5 overflow-hidden text-left min-w-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
@@ -229,7 +217,7 @@ export const MobileTOC = ({
                 type="button"
                 onClick={handleShare}
                 aria-label="Share this article"
-                className="min-h-[44px] min-w-[44px] h-11 w-11 sm:h-12 sm:w-12 rounded-full flex items-center justify-center bg-background/90 backdrop-blur-xl border border-border shadow-xl text-foreground/80 hover:text-foreground hover:border-primary/40 motion-safe:active:scale-95 transition-all cursor-pointer"
+                className="min-h-[44px] min-w-[44px] h-11 w-11 sm:h-12 sm:w-12 rounded-full flex items-center justify-center bg-background/70 backdrop-blur-xl backdrop-saturate-[1.8] border border-foreground/15 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_8px_24px_rgb(0_0_0/0.18)] text-foreground/80 hover:text-foreground hover:border-primary/40 motion-safe:active:scale-95 transition-all cursor-pointer"
               >
                 {copied ? (
                   <Check size={18} className="text-emerald-500" />
@@ -257,7 +245,7 @@ export const MobileTOC = ({
 
       {/* Modal / Drawer */}
       <AnimatePresence>
-        {isOpen && (
+        {isOpen && !mobileMenuOpen && (
           <>
             <motion.div
               initial={{ opacity: 0 }}

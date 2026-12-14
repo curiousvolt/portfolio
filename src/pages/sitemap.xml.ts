@@ -50,6 +50,13 @@ export const GET: APIRoute = async (context) => {
   });
 
   urls.push({
+    loc: `${baseUrl}/now/`,
+    lastmod: formatDate(now),
+    changefreq: 'monthly',
+    priority: 0.7
+  });
+
+  urls.push({
     loc: `${baseUrl}/blog/`,
     lastmod: formatDate(latestBlogDate),
     changefreq: 'weekly',

@@ -197,6 +197,8 @@
 
   body {
     @apply font-sans text-[16.5px] sm:text-[17px] 2xl:text-[18px] leading-[1.65];
+    position: relative;
+    isolation: isolate;
     overflow-x: clip;
     max-width: 100%;
   }
@@ -431,11 +433,11 @@
   }
 
   .animate-fade-in-up {
-    animation: fade-in-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fade-in-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   .animate-fade-in {
-    animation: fade-in 0.4s ease both;
+    animation: fade-in 0.4s ease backwards;
   }
 
   /* Stagger helpers */
@@ -527,8 +529,31 @@
 }
 
 /* ------------------------------------------------------------------
-   Film grain: single fixed overlay, tiled SVG noise (no live filter).
-   z-10 sits above page content, below navbar (z-30) / mobile menu (z-20).
+   Page canvas texture: faint multi-point tonal wash + fine paper grain.
+   Fixed pseudo-elements so <main> and <Footer> share one seamless canvas.
+------------------------------------------------------------------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 12% 8%, color-mix(in oklch, var(--secondary) 42%, transparent), transparent 68%),
+    radial-gradient(ellipse 70% 50% at 88% 24%, color-mix(in oklch, var(--primary) 5.5%, transparent), transparent 65%),
+    radial-gradient(ellipse 75% 60% at 50% 92%, color-mix(in oklch, var(--foreground) 3.5%, transparent), transparent 70%);
+}
+
+.dark body::before {
+  background-image:
+    radial-gradient(ellipse 80% 55% at 15% 10%, color-mix(in oklch, var(--primary) 7.5%, transparent), transparent 68%),
+    radial-gradient(ellipse 70% 50% at 85% 28%, color-mix(in oklch, var(--secondary) 32%, transparent), transparent 65%),
+    radial-gradient(ellipse 75% 60% at 50% 92%, color-mix(in oklch, var(--foreground) 4%, transparent), transparent 70%);
+}
+
+/* ------------------------------------------------------------------
+   Paper grain: single fixed overlay, tiled SVG noise (no live filter).
+   z-10 sits above page content, below mobile menu (z-55) / navbar (z-65).
 ------------------------------------------------------------------- */
 body::after {
   content: '';
@@ -536,20 +561,57 @@ body::after {
   inset: 0;
   z-index: 10;
   pointer-events: none;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+  opacity: 0.065;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
   background-repeat: repeat;
 }
 
 .dark body::after {
-  opacity: 0.03;
+  opacity: 0.05;
 }
 
 @media print {
+  body::before,
   body::after {
     display: none !important;
   }
+}
+
+/* ------------------------------------------------------------------
+   Scroll reveal: restrained entrance, synced with Astro ClientRouter
+------------------------------------------------------------------- */
+html.reveal-ready [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+[data-reveal] {
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+[data-reveal][data-revealed] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  html.reveal-ready [data-reveal]:not([data-revealed]) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Hide fixed bottom/overlay chrome while mobile navigation drawer is open */
+html[data-mobile-menu-open='true'] [data-vivi],
+html[data-mobile-menu-open='true'] #reading-line {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
 }
 
 /* ------------------------------------------------------------------
@@ -588,30 +650,6 @@ body::after {
   .prose a:not(.anchor):not([data-no-underline]):not(:has(img)) {
     transition: none !important;
   }
-}
-
-/* ---------- Blueprint grid (reusable card texture; footer keeps its own copy) ---------- */
-.blueprint-grid {
-  position: relative;
-  isolation: isolate;
-}
-
-.blueprint-grid::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(to right, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
-  background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
-  /* strongest in the centre, dissolving towards every edge */
-  -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 25%, transparent 100%);
-  mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 25%, transparent 100%);
 }
 
 /* ---------- TOC circuit trace ---------- */

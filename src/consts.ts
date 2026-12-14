@@ -5,8 +5,8 @@ export const SITE: Site = {
   description:
     "I'm an electrical engineer by degree - or so I'm told. That's the \"Volt.\" The \"Curious\" part is me poking my nose into everything else, building products, experimenting, breaking things, and learning along the way. This is what I've picked up from doing, not just academics.",
   metaDescription:
-    "Aman Kumar: EE student who thinks like a PM and ships like an engineer. Building AI agents, LLM tools, and the odd gadget teardown.",
-  href: 'https://www.curiousvolt.is-a.dev',
+    "Aman Kumar, AI engineer and EE student at IIT Roorkee. Building AI agents, LLM tools, and the odd gadget teardown.",
+  href: 'https://curiousvolt.com',
   author: 'Aman Kumar',
   locale: 'en-US',
   location: 'India',
@@ -141,8 +141,55 @@ export const GITHUB_REPOS: GitHubRepo[] = [
   },
 ];
 
-// Status chips shown after "currently" in the home hero. icon = lucide icon name. Empty array hides the strip.
-export const CURRENTLY: { icon: string; text: string }[] = [
-  { icon: 'zap', text: 'wiring up AI agents' },
-  { icon: 'compass', text: "figuring out what's worth building" }
-];
+// Short status block under the About intro. Edit when it changes.
+export const OPEN_TO = "internships · Summer '27"
+
+// The /now page: what I'm doing right now. Edit freely; bump `updated` when you do.
+// icon = lucide icon name. Each item: a short line, an optional note, optional tags.
+export const NOW: {
+  updated: string
+  sections: {
+    title: string
+    icon: string
+    items: {
+      text: string
+      note?: string
+      tags?: string[]
+      art?: 'agents' | 'vivi' | 'writing' | 'stack' | 'terminal' | 'thomason'
+    }[]
+  }[]
+} = {
+  updated: 'December 2026',
+  sections: [
+    {
+      title: 'Building',
+      icon: 'hammer',
+      items: [
+        { text: 'Wiring up AI agents', note: 'LLM tooling, agents that do real work, and the glue in between.', tags: ['ai', 'agents', 'llm'], art: 'agents' },
+        { text: 'This website', note: 'CuriousVolt and ViVi, its pixel pet. The projects section is next.', tags: ['astro', 'react'], art: 'vivi' },
+      ],
+    },
+    {
+      title: 'Writing',
+      icon: 'pen-line',
+      items: [
+        { text: 'Long-form notes on the blog', note: 'AI, products, and whatever I could not stop thinking about.', tags: ['writing'], art: 'writing' },
+      ],
+    },
+    {
+      title: 'Stack',
+      icon: 'layers',
+      items: [
+        { text: 'Building with', note: 'TypeScript, React and Astro on the web side; LLM APIs for the AI parts.', tags: ['typescript', 'react', 'astro', 'tailwind'], art: 'stack' },
+        { text: 'Working alongside', note: 'Coding agents do the grunt work, I review and decide what ships.', tags: ['claude-code', 'gemini'], art: 'terminal' },
+      ],
+    },
+    {
+      title: 'Life',
+      icon: 'graduation-cap',
+      items: [
+        { text: 'Pre-final year EE at IIT Roorkee', note: 'Lectures by day, side projects by night.', tags: ['ee'], art: 'thomason' },
+      ],
+    },
+  ],
+}

@@ -1,0 +1,140 @@
+---
+// Faint handwritten pen strokes that draw themselves with a crisp fountain pen nib.
+---
+
+<svg
+  viewBox="0 0 132 60"
+  fill="none"
+  class="writing-art-svg w-28 h-14 sm:w-32 sm:h-15 text-muted-foreground"
+  aria-hidden="true"
+  focusable="false"
+>
+  <!-- Subtle ruled baseline hints -->
+  <g stroke="currentColor" stroke-width="0.6" stroke-opacity="0.12">
+    <path d="M10 21 H106" />
+    <path d="M14 34 H96" />
+    <path d="M18 47 H88" />
+  </g>
+
+  <!-- Flowing cursive pen lines -->
+  <g
+    stroke="currentColor"
+    stroke-width="1.35"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-opacity="0.7"
+  >
+    <path
+      class="pen-stroke stroke-1"
+      pathLength="100"
+      d="M12 20 C20 12, 26 23, 34 18 C40 13, 46 21, 54 17 C62 12, 70 21, 80 16 C88 12, 95 19, 102 16"
+    />
+    <path
+      class="pen-stroke stroke-2"
+      pathLength="100"
+      d="M16 33 C24 27, 30 37, 40 31 C49 26, 56 36, 66 30 C74 26, 82 35, 92 31"
+    />
+    <path
+      class="pen-stroke stroke-3"
+      pathLength="100"
+      stroke="var(--primary)"
+      d="M20 46 C28 41, 35 49, 44 45 C54 40, 62 48, 72 44 C78 42, 82 46, 87 45"
+    />
+  </g>
+
+  <!-- Crisp fountain pen nib poised at the end of the final stroke -->
+  <g
+    class="pen-nib"
+    transform="translate(89, 44) rotate(-38)"
+    stroke="currentColor"
+    stroke-width="1.15"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M0 0 L10 -4.5 L16.5 -3.5 L16.5 3.5 L10 4.5 Z" fill="var(--card)" fill-opacity="0.9" />
+    <path d="M1 0 L9 0" stroke="var(--primary)" stroke-width="0.95" />
+    <circle cx="10.6" cy="0" r="1.15" fill="var(--primary)" stroke="none" />
+    <path d="M16.5 -4 L22 -4 L22 4 L16.5 4 Z" stroke-opacity="0.75" />
+  </g>
+</svg>
+
+<style>
+  .writing-art-svg {
+    opacity: 0.85;
+    transition: opacity 250ms ease;
+  }
+
+  :global(.now-card:hover) .writing-art-svg {
+    opacity: 0.9;
+  }
+
+  .pen-stroke {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+
+  .pen-nib {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+
+  :global(.now-card[data-in-view='true']) .pen-stroke {
+    animation-name: drawPenLine;
+    animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
+    animation-fill-mode: forwards;
+  }
+
+  :global(.now-card[data-in-view='true']) .stroke-1 {
+    animation-duration: 0.85s;
+    animation-delay: 0.05s;
+  }
+
+  :global(.now-card[data-in-view='true']) .stroke-2 {
+    animation-duration: 0.75s;
+    animation-delay: 0.55s;
+  }
+
+  :global(.now-card[data-in-view='true']) .stroke-3 {
+    animation-duration: 0.7s;
+    animation-delay: 1s;
+  }
+
+  :global(.now-card[data-in-view='true']) .pen-nib {
+    animation: revealNib 0.45s ease-out 1.45s forwards;
+  }
+
+  @keyframes drawPenLine {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes revealNib {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 0.9;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .writing-art-svg {
+      transition: none;
+    }
+    .pen-stroke,
+    :global(.now-card[data-in-view='true']) .pen-stroke {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+    .pen-nib,
+    :global(.now-card[data-in-view='true']) .pen-nib {
+      animation: none;
+      opacity: 0.9;
+    }
+  }
+</style>

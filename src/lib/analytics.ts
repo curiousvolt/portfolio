@@ -1,5 +1,7 @@
-import { getActiveRole } from '@/lib/role'
-import { track } from '@vercel/analytics'
+// Custom events go to Ahrefs Web Analytics (loaded in Layout.astro).
+function track(name: string, props?: Record<string, string | number | boolean | null>) {
+  ;(window as any).AhrefsAnalytics?.sendEvent(name, { props })
+}
 
 export interface AttributionData {
   source: string
@@ -143,9 +145,7 @@ export function initAnalytics() {
 
     // Track Resume Clicks
     if (href.includes('resume') || target.hasAttribute('data-resume-link')) {
-      const activeRole = getActiveRole()
       track('Resume Click', {
-        role: activeRole,
         destination: href,
         source: attribution.source,
       })

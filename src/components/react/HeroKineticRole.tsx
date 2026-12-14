@@ -1,11 +1,5 @@
 import { useState, useEffect, type ReactNode } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import {
-  getActiveRole,
-  ROLE_LABELS,
-  DEFAULT_ROLE,
-  type UserRole
-} from '@/lib/role'
 
 interface VerbItem {
   id: string
@@ -180,22 +174,7 @@ export const HeroKineticRole = () => {
   const [drawTick, setDrawTick] = useState(0)
   const [hasInteractedOrCycled, setHasInteractedOrCycled] = useState(false)
   const [resetTick, setResetTick] = useState(0)
-  const [role, setRole] = useState<UserRole>(DEFAULT_ROLE)
   const shouldReduceMotion = useReducedMotion()
-
-  useEffect(() => {
-    setRole(getActiveRole())
-
-    const handleRoleChanged = (e: Event) => {
-      const customEvent = e as CustomEvent<{ role: UserRole }>
-      if (customEvent.detail?.role) {
-        setRole(customEvent.detail.role)
-      }
-    }
-
-    window.addEventListener('cv_role_changed', handleRoleChanged)
-    return () => window.removeEventListener('cv_role_changed', handleRoleChanged)
-  }, [])
 
   // Auto-rotate verbs cleanly; pause automatic cycling when user prefers reduced motion
   useEffect(() => {
@@ -219,7 +198,7 @@ export const HeroKineticRole = () => {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-start text-start gap-x-2 gap-y-2 py-0.5 w-full min-h-[32px]">
+    <div className="flex flex-nowrap items-center justify-start text-start gap-x-1.5 sm:gap-x-2 py-0.5 w-full min-w-0 min-h-[32px]">
       {/* "i [pill] stuff" sentence */}
       <div className="inline-flex items-center gap-1.5 shrink-0">
         {/* Small lowercase "i" */}
@@ -278,13 +257,13 @@ export const HeroKineticRole = () => {
 
       {/* Sleek, centered dot separator - visible on both mobile and desktop */}
       <span
-        className="hidden sm:block w-1 h-1 rounded-full bg-foreground/30 dark:bg-foreground/40 shrink-0 select-none mx-0.5"
+        className="block w-1 h-1 rounded-full bg-foreground/35 dark:bg-foreground/45 shrink-0 select-none mx-0.5"
         aria-hidden="true"
       />
 
-      {/* Role: a plain label. Default is AI Engineer; a ?role=pm link shows Product Manager. */}
-      <span className="inline-flex items-center min-h-[28px] px-3 py-1 rounded-full border border-border/80 bg-secondary/40 text-foreground text-[13px] sm:text-sm font-medium tracking-tight leading-none whitespace-nowrap shadow-2xs">
-        {ROLE_LABELS[role]}
+      {/* Role label */}
+      <span className="inline-flex items-center min-h-[28px] px-2.5 sm:px-3 py-1 rounded-full border border-border/80 bg-secondary/40 text-foreground text-[13px] sm:text-sm font-medium tracking-tight leading-none whitespace-nowrap shadow-2xs">
+        AI Engineer
       </span>
     </div>
   )

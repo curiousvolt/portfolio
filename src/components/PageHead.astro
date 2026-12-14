@@ -1,6 +1,6 @@
 ---
 import { SITE } from '@/consts'
-import { getAllPosts } from '@/lib/data-utils'
+import { SOCIAL_LINKS } from '@/consts'
 interface Props {
   title?: string
   description?: string
@@ -10,9 +10,9 @@ interface Props {
 
 const { title, description = SITE.metaDescription, image: customImage, noindex = false } = Astro.props
 
-const defaultSiteTitle = `${SITE.author} · thinks PM, ships eng | ${SITE.title}`
+const defaultSiteTitle = `${SITE.author} · AI Engineer | ${SITE.title}`
 
-// Format title: "Aman Kumar · thinks PM, ships eng | CuriousVolt" or "<Title> | CuriousVolt"
+// Format title: "Aman Kumar · AI Engineer | CuriousVolt" or "<Title> | CuriousVolt"
 const rawTitle = !title || title === SITE.title || title === 'Aman'
   ? defaultSiteTitle
   : `${title} | ${SITE.title}`
@@ -24,7 +24,7 @@ const ogImageUrl = customImage
   ? (customImage.startsWith('http') ? customImage : new URL(customImage, Astro.site || SITE.href).toString())
   : new URL('/ogImage.png', Astro.site || SITE.href).toString()
 
-const posts = await getAllPosts()
+const sameAs = SOCIAL_LINKS.filter((l) => l.href.startsWith('http')).map((l) => l.href.split('?')[0])
 
 // Optimize description for SEO (50-155 chars)
 const descTrimmed = description.trim()
@@ -62,53 +62,35 @@ const optimizedDescription = descTrimmed.length > 155
 <meta name="twitter:site" content="@curiousvolt" />
 <meta name="twitter:domain" content={new URL(SITE.href).hostname} />
 
-<!-- Enhanced JSON-LD Structured Data -->
+<!-- JSON-LD: the site and the person behind it -->
 <script
   type="application/ld+json"
   is:inline
   set:html={JSON.stringify({
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": `${SITE.href}#website`,
-    "url": SITE.href,
-    "name": SITE.title,
-    "description": optimizedDescription,
-    "inLanguage": SITE.locale,
-    "publisher": {
-      "@type": "Person",
-      "name": SITE.author,
-      "url": SITE.href
-    },
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": {
-        "@type": "EntryPoint",
-        "urlTemplate": `${SITE.href}/blog?q={search_term_string}`
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE.href}/#website`,
+        "url": SITE.href,
+        "name": SITE.title,
+        "description": SITE.metaDescription,
+        "inLanguage": SITE.locale,
+        "publisher": { "@id": `${SITE.href}/#person` }
       },
-      "query-input": "required name=search_term_string"
-    },
-    "mainEntity": {
-      "@type": "Blog",
-      "@id": `${SITE.href}/blog#blog`,
-      "name": `${SITE.title} Blog`,
-      "description": "Essays on AI, products, data, and things Aman got curious about.",
-      "url": `${SITE.href}/blog`,
-      "author": {
+      {
         "@type": "Person",
-        "name": SITE.author
-      },
-      "blogPost": posts.slice(0, 10).map(post => ({
-        "@type": "BlogPosting",
-        "headline": post.data.title,
-        "description": post.data.description,
-        "url": `${SITE.href}/blog/${post.id}/`,
-        "datePublished": post.data.date.toISOString(),
-        "author": {
-          "@type": "Person",
-          "name": post.data.authors ? post.data.authors[0] : SITE.author
-        },
-        "keywords": post.data.tags ? post.data.tags.join(', ') : ''
-      }))
-    }
+        "@id": `${SITE.href}/#person`,
+        "name": SITE.author,
+        "url": SITE.href,
+        "image": `${SITE.href}/me.png`,
+        "jobTitle": "AI Engineer",
+        "description": SITE.metaDescription,
+        "email": `mailto:${SITE.email}`,
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Roorkee" },
+        "knowsAbout": ["AI agents", "Large language models", "LLM tooling", "Electrical engineering"],
+        "sameAs": sameAs
+      }
+    ]
   })}
 />

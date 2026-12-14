@@ -97,7 +97,7 @@ export async function GET(context: APIContext) {
       >
         <div style="display: flex; align-items: center;">
           <div style="width: 6px; height: 26px; display: flex; background: #10b981; margin-right: 14px; border-radius: 3px;"></div>
-          <span style="color: ${colors.text.secondary}; font-weight: 500; letter-spacing: 0.02em; font-size: 19px;">curiousvolt.is-a.dev</span>
+          <span style="color: ${colors.text.secondary}; font-weight: 500; letter-spacing: 0.02em; font-size: 19px;">curiousvolt.com</span>
         </div>
 
         <div style="display: flex; align-items: center; background: rgba(21,21,21, 0.85); border-radius: 18px; padding: 10px 20px; border: 1px solid rgba(255, 255, 255, 0.12);">

@@ -105,9 +105,8 @@ export async function getPostsByTag(
 
 export async function getAllProjects(): Promise<CollectionEntry<'projects'>[]> {
   const projects = await getCollection('projects')
-  // Exclude standalone companion mdx files like product.mdx from root project lists
+  // Newest first; projects without a startDate go last
   return projects
-    .filter((p) => !p.id.endsWith('/product') && p.id !== 'product')
     .sort((a, b) => (b.data.startDate?.valueOf() ?? 0) - (a.data.startDate?.valueOf() ?? 0))
 } 
 

@@ -481,6 +481,10 @@ export function useViviBrain(anchorRef: React.RefObject<HTMLElement | null>, red
         if (say('resume', { cooldown: 30_000 })) flash('smug', 1800)
         return
       }
+      if (t.closest('[data-say-hi]')) {
+        say('hiHover', { cooldown: 45_000 })
+        return
+      }
       if (t.closest('[data-spotlight]')) say('card', { cooldown: 25_000 })
     }
 
@@ -505,6 +509,19 @@ export function useViviBrain(anchorRef: React.RefObject<HTMLElement | null>, red
       say('spark', { force: true })
     }
     window.addEventListener('cv:spark', onSpark)
+
+    // --- footer "say hi" clicked ---
+    const HI_LINES = { hi: 'hiHi' } as const
+    const onHi = (e: Event) => {
+      const intent = (e as CustomEvent<{ intent: keyof typeof HI_LINES }>).detail?.intent
+      const key = HI_LINES[intent]
+      if (!key) return
+      lastInput.current = Date.now()
+      flash('happy', 1600)
+      setBurst((n) => n + 1)
+      say(key, { force: true })
+    }
+    window.addEventListener('cv:hi', onHi)
 
     // --- navigation ---
     const onPage = () => {
@@ -721,6 +738,7 @@ export function useViviBrain(anchorRef: React.RefObject<HTMLElement | null>, red
       window.removeEventListener('resize', onResize)
       window.clearTimeout(rsTimer)
       window.removeEventListener('cv:spark', onSpark)
+      window.removeEventListener('cv:hi', onHi)
       themeObs.disconnect()
       postObserver?.disconnect()
       if (raf) cancelAnimationFrame(raf)

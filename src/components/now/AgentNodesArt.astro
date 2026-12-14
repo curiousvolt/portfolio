@@ -1,0 +1,143 @@
+---
+// Faint connected-node graph with travelling link pulses for the "Wiring up AI agents" card.
+---
+
+<svg
+  viewBox="0 0 120 64"
+  fill="none"
+  class="agent-nodes-svg w-28 h-14 sm:w-32 sm:h-16 text-muted-foreground"
+  aria-hidden="true"
+  focusable="false"
+>
+  <!-- Static faint graph links -->
+  <g stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.24">
+    <path d="M16 34 L46 16" />
+    <path d="M16 34 L48 48" />
+    <path d="M46 16 L80 28" />
+    <path d="M48 48 L80 28" />
+    <path d="M46 16 L48 48" stroke-dasharray="2.5 3" stroke-opacity="0.18" />
+    <path d="M80 28 L106 16" />
+    <path d="M80 28 L104 48" />
+  </g>
+
+  <!-- Travelling signal pulses -->
+  <g stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round" fill="none">
+    <path class="agent-pulse pulse-1" pathLength="100" d="M16 34 L46 16" />
+    <path class="agent-pulse pulse-2" pathLength="100" d="M46 16 L80 28" />
+    <path class="agent-pulse pulse-3" pathLength="100" d="M16 34 L48 48" />
+    <path class="agent-pulse pulse-4" pathLength="100" d="M48 48 L80 28" />
+    <path class="agent-pulse pulse-5" pathLength="100" d="M80 28 L106 16" />
+    <path class="agent-pulse pulse-6" pathLength="100" d="M80 28 L104 48" />
+  </g>
+
+  <!-- Nodes -->
+  <g>
+    <circle cx="16" cy="34" r="4" fill="var(--card)" stroke="var(--primary)" stroke-width="1.25" stroke-opacity="0.6" />
+    <circle cx="16" cy="34" r="1.5" fill="var(--primary)" fill-opacity="0.7" />
+
+    <circle cx="46" cy="16" r="3.5" fill="var(--card)" stroke="currentColor" stroke-width="1.15" stroke-opacity="0.45" />
+    <circle cx="46" cy="16" r="1.3" fill="currentColor" fill-opacity="0.45" />
+
+    <circle cx="48" cy="48" r="3.5" fill="var(--card)" stroke="currentColor" stroke-width="1.15" stroke-opacity="0.45" />
+    <circle cx="48" cy="48" r="1.3" fill="currentColor" fill-opacity="0.45" />
+
+    <circle cx="80" cy="28" r="4.5" fill="var(--card)" stroke="var(--primary)" stroke-width="1.25" stroke-opacity="0.65" />
+    <circle class="agent-hub-core" cx="80" cy="28" r="1.8" fill="var(--primary)" fill-opacity="0.7" />
+
+    <circle cx="106" cy="16" r="3.2" fill="var(--card)" stroke="currentColor" stroke-width="1.15" stroke-opacity="0.45" />
+    <circle cx="106" cy="16" r="1.2" fill="currentColor" fill-opacity="0.45" />
+
+    <circle cx="104" cy="48" r="3.2" fill="var(--card)" stroke="currentColor" stroke-width="1.15" stroke-opacity="0.45" />
+    <circle cx="104" cy="48" r="1.2" fill="currentColor" fill-opacity="0.45" />
+  </g>
+</svg>
+
+<style>
+  .agent-nodes-svg {
+    opacity: 0.85;
+    transition: opacity 250ms ease;
+  }
+
+  :global(.now-card:hover) .agent-nodes-svg {
+    opacity: 0.95;
+  }
+
+  .agent-pulse {
+    stroke-dasharray: 22 120;
+    stroke-dashoffset: 22;
+    opacity: 0;
+  }
+
+  :global(.now-card[data-in-view='true']) .agent-pulse {
+    animation-name: agentLinkPulse;
+    animation-duration: 2.8s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  :global(.now-card[data-in-view='true']) .pulse-1 {
+    animation-delay: 0s;
+  }
+  :global(.now-card[data-in-view='true']) .pulse-2 {
+    animation-delay: 0.65s;
+  }
+  :global(.now-card[data-in-view='true']) .pulse-3 {
+    animation-delay: 1.1s;
+  }
+  :global(.now-card[data-in-view='true']) .pulse-4 {
+    animation-delay: 1.7s;
+  }
+  :global(.now-card[data-in-view='true']) .pulse-5 {
+    animation-delay: 1.35s;
+  }
+  :global(.now-card[data-in-view='true']) .pulse-6 {
+    animation-delay: 2.2s;
+  }
+
+  :global(.now-card[data-in-view='true']) .agent-hub-core {
+    animation: agentHubBeat 2.8s ease-in-out infinite;
+  }
+
+  @keyframes agentLinkPulse {
+    0% {
+      stroke-dashoffset: 22;
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.75;
+    }
+    55% {
+      stroke-dashoffset: -104;
+      opacity: 0.75;
+    }
+    65%,
+    100% {
+      stroke-dashoffset: -104;
+      opacity: 0;
+    }
+  }
+
+  @keyframes agentHubBeat {
+    0%,
+    100% {
+      fill-opacity: 0.55;
+    }
+    50% {
+      fill-opacity: 0.95;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .agent-nodes-svg {
+      transition: none;
+    }
+    :global(.now-card[data-in-view='true']) .agent-pulse,
+    .agent-pulse {
+      animation: none;
+      opacity: 0;
+    }
+    :global(.now-card[data-in-view='true']) .agent-hub-core {
+      animation: none;
+    }
+  }
+</style>

@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { MessageCircle, MessageCircleOff, Volume2, VolumeX, X } from 'lucide-react'
-import { getActiveRole, getResumeHref } from '@/lib/role'
 import { getRects, H, W, type Expr, type Fx, type FrameSpec, type Pose } from './sprites'
 import { ASK } from './lines'
 import { useViviBrain } from './useViviBrain'
@@ -61,31 +60,55 @@ function Sparks({ burst, reduced }: { burst: number; reduced: boolean }) {
 const btn =
   'flex size-6 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [-webkit-tap-highlight-color:transparent]'
 
+const LS_POS = 'vivi:pos'
 const LS_X = 'vivi:x'
 const MARGIN = 8 // keep ViVi fully on screen
 const DRAG_PX = 6 // movement before a press becomes a drag (plain clicks still click)
 const HOLD_MS = 600 // press and hold = hug
 const FLING = 1.4 // release speed (px/ms) that makes it dizzy
 
-const readX = (): number | null => {
+type Pos = { x: number; y: number }
+
+const measureSize = (el: HTMLElement | null, hidden: boolean) => {
+  const small = typeof window !== 'undefined' && window.innerWidth < 640
+  const fb = hidden ? (small ? 48 : 56) : (small ? 60 : 80)
+  return {
+    w: el?.offsetWidth || fb,
+    h: el?.offsetHeight || fb,
+  }
+}
+
+const readPos = (): Pos | null => {
   try {
-    const v = parseFloat(window.localStorage.getItem(LS_X) ?? '')
-    return Number.isFinite(v) ? v : null
+    const raw = window.localStorage.getItem(LS_POS)
+    if (raw) {
+      const p = JSON.parse(raw) as Partial<Pos>
+      if (typeof p?.x === 'number' && Number.isFinite(p.x) && typeof p?.y === 'number' && Number.isFinite(p.y)) {
+        return { x: p.x, y: p.y }
+      }
+    }
+    const vx = parseFloat(window.localStorage.getItem(LS_X) ?? '')
+    if (Number.isFinite(vx)) {
+      return { x: vx, y: Math.max(MARGIN, window.innerHeight - 96) }
+    }
+    return null
   } catch {
     return null
   }
 }
-const writeX = (v: number) => {
+const writePos = (p: Pos) => {
   try {
-    window.localStorage.setItem(LS_X, String(Math.round(v)))
+    window.localStorage.setItem(LS_POS, JSON.stringify({ x: Math.round(p.x), y: Math.round(p.y) }))
   } catch {
     /* storage unavailable */
   }
 }
-const clampX = (x: number, w: number) => Math.max(MARGIN, Math.min(x, window.innerWidth - w - MARGIN))
+const clampX = (x: number, w: number) => Math.max(MARGIN, Math.min(x, Math.max(MARGIN, window.innerWidth - w - MARGIN)))
+const clampY = (y: number, h: number) => Math.max(MARGIN, Math.min(y, Math.max(MARGIN, window.innerHeight - h - MARGIN)))
 
 // Same row as the mobile reading pill on post/project pages (below xl), so one position fits everywhere.
 const BOTTOM = 'calc(1rem + env(safe-area-inset-bottom, 0px))'
+const DOCKED_BOTTOM = 'calc(4.5rem + env(safe-area-inset-bottom, 0px))'
 
 export default function Vivi() {
   const reducedMotion = useReducedMotion()
@@ -100,23 +123,25 @@ export default function Vivi() {
   const [ghost, setGhost] = useState(false)
   const [step, setStep] = useState(false)
   const [picked, setPicked] = useState<number | null>(null)
-  const [x, setX] = useState<number | null>(null) // dragged left offset in px (null = default corner)
+  const [pos, setPos] = useState<Pos | null>(null) // dragged 2D offset in px (null = default corner)
   const [wide, setWide] = useState(false) // xl and up: ViVi is not docked beside the reading pill
-  const xRef = useRef<number | null>(null)
-  const drag = useRef<{ id: number; sx: number; sy: number; ox: number; moved: boolean; lx: number; lt: number; v: number } | null>(null)
+  const posRef = useRef<Pos | null>(null)
+  const drag = useRef<{ id: number; sx: number; sy: number; ox: number; oy: number; moved: boolean; lx: number; ly: number; lt: number; v: number } | null>(null)
   const holdTimer = useRef<number | undefined>(undefined)
   const held = useRef(false)
   const suppressUntil = useRef(0)
   const bubbleEl = useRef<HTMLDivElement>(null)
+  const bubbleArrowEl = useRef<HTMLSpanElement>(null)
   const askEl = useRef<HTMLDivElement>(null)
-  // On post/project pages below xl ViVi docks left of the reading pill: no dragging, saved x ignored.
-  const canDrag = !(b.docked && !wide)
-  const effX = canDrag ? x : null
 
   useEffect(() => {
-    const saved = readX()
-    xRef.current = saved
-    setX(saved)
+    const saved = readPos()
+    if (saved) {
+      const { w, h } = measureSize(anchorRef.current, b.hidden)
+      const clamped = { x: clampX(saved.x, w), y: clampY(saved.y, h) }
+      posRef.current = clamped
+      setPos(clamped)
+    }
     const mq = window.matchMedia('(min-width: 1280px)')
     const on = () => setWide(mq.matches)
     on()
@@ -125,50 +150,106 @@ export default function Vivi() {
       mq.removeEventListener('change', on)
       window.clearTimeout(holdTimer.current)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initial load only; reclamp runs on b.ready/b.hidden
   }, [])
 
   // keep ViVi on screen when the viewport changes
   const reclamp = useCallback(() => {
-    const w = anchorRef.current?.offsetWidth || 80
-    setX((prev) => {
+    const { w, h } = measureSize(anchorRef.current, b.hidden)
+    setPos((prev) => {
       if (prev === null) return prev
-      const c = clampX(prev, w)
-      xRef.current = c
+      const c = { x: clampX(prev.x, w), y: clampY(prev.y, h) }
+      if (c.x === prev.x && c.y === prev.y) return prev
+      posRef.current = c
       return c
     })
-  }, [])
-  useEffect(() => {
-    window.addEventListener('resize', reclamp, { passive: true })
-    return () => window.removeEventListener('resize', reclamp)
-  }, [reclamp])
-  useLayoutEffect(() => {
-    reclamp()
-  }, [b.ready, b.hidden, canDrag, reclamp])
+  }, [b.hidden])
 
   // the speech bubble and Ask card follow ViVi and never leave the screen
-  useLayoutEffect(() => {
+  const layoutPopovers = useCallback(() => {
     const a = anchorRef.current
     if (!a) return
     const r = a.getBoundingClientRect()
+    const vw = window.innerWidth
+    const vh = window.innerHeight
     for (const el of [bubbleEl.current, askEl.current]) {
       if (!el) continue
+      const isAsk = el === askEl.current
+      if (isAsk) el.style.maxHeight = ''
       const w = el.offsetWidth
-      const left = Math.max(MARGIN, Math.min(r.left, window.innerWidth - w - MARGIN))
+      const h = el.offsetHeight
+      const idealLeft = r.left + r.width / 2 - w / 2
+      const left = Math.max(MARGIN, Math.min(idealLeft, Math.max(MARGIN, vw - w - MARGIN)))
       const off = left - r.left
-      el.style.left = off + 'px'
-      el.style.setProperty('--arrow', Math.max(10, Math.min(w - 20, 16 - off)) + 'px')
+      el.style.left = `${off}px`
+      const centerInBubble = r.left + r.width / 2 - left
+      const arrowMax = Math.max(8, w - 18)
+      const arrowLeft = Math.max(8, Math.min(arrowMax, centerInBubble - 5))
+      el.style.setProperty('--arrow', `${arrowLeft}px`)
+
+      const spaceAbove = r.top - MARGIN
+      const spaceBelow = vh - r.bottom - MARGIN
+      const putBelow = spaceAbove < h + 12 && spaceBelow > spaceAbove
+      if (putBelow) {
+        el.style.bottom = 'auto'
+        el.style.top = '100%'
+        el.style.marginBottom = '0px'
+        el.style.marginTop = '10px'
+      } else {
+        el.style.top = 'auto'
+        el.style.bottom = '100%'
+        el.style.marginTop = '0px'
+        el.style.marginBottom = '10px'
+      }
+      if (isAsk) {
+        const avail = Math.max(80, Math.floor((putBelow ? spaceBelow : spaceAbove) - 12))
+        el.style.maxHeight = `${avail}px`
+      }
+      if (el === bubbleEl.current && bubbleArrowEl.current) {
+        const arrow = bubbleArrowEl.current
+        arrow.style.top = putBelow ? '-5px' : 'auto'
+        arrow.style.bottom = putBelow ? 'auto' : '-5px'
+        arrow.style.borderTopWidth = putBelow ? '1px' : '0px'
+        arrow.style.borderLeftWidth = putBelow ? '1px' : '0px'
+        arrow.style.borderBottomWidth = putBelow ? '0px' : '1px'
+        arrow.style.borderRightWidth = putBelow ? '0px' : '1px'
+      }
     }
-  }, [b.bubble, b.askOpen, picked, effX, b.hidden, b.ready])
+  }, [])
+
+  useEffect(() => {
+    const onResize = () => {
+      reclamp()
+      layoutPopovers()
+      requestAnimationFrame(layoutPopovers)
+    }
+    window.addEventListener('resize', onResize, { passive: true })
+    const vv = window.visualViewport
+    vv?.addEventListener('resize', onResize, { passive: true })
+    return () => {
+      window.removeEventListener('resize', onResize)
+      vv?.removeEventListener('resize', onResize)
+    }
+  }, [reclamp, layoutPopovers])
+  useLayoutEffect(() => {
+    reclamp()
+  }, [b.ready, b.hidden, reclamp])
+  useLayoutEffect(() => {
+    layoutPopovers()
+  }, [b.bubble, b.askOpen, picked, pos, b.hidden, b.ready, layoutPopovers])
 
   const onDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
+    const r = anchorRef.current?.getBoundingClientRect()
     drag.current = {
       id: e.pointerId,
       sx: e.clientX,
       sy: e.clientY,
-      ox: anchorRef.current?.getBoundingClientRect().left ?? 0,
+      ox: r?.left ?? 0,
+      oy: r?.top ?? 0,
       moved: false,
       lx: e.clientX,
+      ly: e.clientY,
       lt: performance.now(),
       v: 0,
     }
@@ -189,21 +270,23 @@ export default function Vivi() {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
     const dx = e.clientX - d.sx
+    const dy = e.clientY - d.sy
     if (!d.moved) {
-      if (Math.hypot(dx, e.clientY - d.sy) < DRAG_PX) return
+      if (Math.hypot(dx, dy) < DRAG_PX) return
       window.clearTimeout(holdTimer.current)
-      if (!canDrag || held.current) return
+      if (held.current) return
       d.moved = true
       b.dragStart()
     }
-    const w = anchorRef.current?.offsetWidth || 80
-    const nx = clampX(d.ox + dx, w)
-    xRef.current = nx
-    setX(nx)
+    const { w, h } = measureSize(anchorRef.current, b.hidden)
+    const next = { x: clampX(d.ox + dx, w), y: clampY(d.oy + dy, h) }
+    posRef.current = next
+    setPos(next)
     const now = performance.now()
     const dt = now - d.lt
-    if (dt > 0) d.v = 0.6 * d.v + 0.4 * ((e.clientX - d.lx) / dt)
+    if (dt > 0) d.v = 0.6 * d.v + 0.4 * (Math.hypot(e.clientX - d.lx, e.clientY - d.ly) / dt)
     d.lx = e.clientX
+    d.ly = e.clientY
     d.lt = now
   }
   const onUp = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -223,9 +306,9 @@ export default function Vivi() {
     if (held.current) suppressUntil.current = performance.now() + 400
     if (d?.moved) {
       suppressUntil.current = performance.now() + 400
-      if (xRef.current !== null) writeX(xRef.current)
+      if (posRef.current !== null) writePos(posRef.current)
       const stale = performance.now() - d.lt > 100
-      b.dragEnd(!stale && Math.abs(d.v) > FLING)
+      b.dragEnd(!stale && d.v > FLING)
     }
   }
   const onClick = () => {
@@ -282,7 +365,7 @@ export default function Vivi() {
   }, [b.shake, reduced])
   useEffect(() => {
     if (!b.walkIn || reduced) return
-    anchorRef.current?.animate?.(
+    bodyRef.current?.animate?.(
       [
         { transform: 'translateX(-90px)', opacity: 0 },
         { transform: 'translateX(0)', opacity: 1 },
@@ -377,19 +460,24 @@ export default function Vivi() {
 
   if (!b.ready) return null
 
-  const pos = { left: effX !== null ? effX : 'max(1rem, env(safe-area-inset-left, 0px))', bottom: BOTTOM }
-  const flip = effX !== null && effX + 40 > window.innerWidth / 2 // controls open toward the screen's middle
+  // on post pages below xl the reading pill owns the bottom row until ViVi is dragged elsewhere
+  const posStyle: React.CSSProperties =
+    pos !== null
+      ? { left: pos.x, top: pos.y }
+      : { left: 'max(1rem, env(safe-area-inset-left, 0px))', bottom: b.docked && !wide ? DOCKED_BOTTOM : BOTTOM }
+  const { w: currentW } = measureSize(anchorRef.current, b.hidden)
+  const flip = pos !== null && typeof window !== 'undefined' && pos.x + currentW / 2 > window.innerWidth / 2 // controls open toward the screen's middle
 
   if (b.hidden) {
     return (
-      <div className="fixed z-[15] print:hidden" style={pos}>
+      <div ref={anchorRef} data-vivi className="fixed z-[15] print:hidden" style={posStyle}>
         <button
           type="button"
           aria-label="Bring ViVi back"
           onClick={() => b.setHidden(false)}
           className="relative block size-12 cursor-pointer select-none rounded-lg transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none sm:size-14 [-webkit-tap-highlight-color:transparent]"
         >
-          <Sprite spec={{ pose: 'peek', expr: b.blink ? 'blink' : 'neutral', tail, nightcap: b.night }} />
+          <Sprite spec={{ pose: 'sleep', expr: 'sleepy', fx: 'zzz', fxFrame, tail: 0, nightcap: b.night }} />
         </button>
       </div>
     )
@@ -403,7 +491,7 @@ export default function Vivi() {
       ref={anchorRef}
       data-vivi
       className={`group fixed z-[15] print:hidden transition-opacity duration-300 motion-reduce:transition-none ${ghost ? 'opacity-20' : 'opacity-100'}`}
-      style={{ ...pos, maxWidth: 'calc(100vw - 2rem)' }}
+      style={{ ...posStyle, maxWidth: 'calc(100vw - 2rem)' }}
       onContextMenu={(e) => {
         // only ever on ViVi itself
         e.preventDefault()
@@ -425,7 +513,11 @@ export default function Vivi() {
             className="pointer-events-none absolute bottom-full left-0 mb-2.5 w-max max-w-[min(240px,calc(100vw-2rem))] rounded-lg border border-border bg-card px-2.5 py-1.5 font-mono text-[12px] leading-snug text-foreground shadow-md"
           >
             {b.bubble.text}
-            <span className="absolute -bottom-[5px] size-2.5 rotate-45 border-b border-r border-border bg-card" style={{ left: 'var(--arrow, 1rem)' }} />
+            <span
+              ref={bubbleArrowEl}
+              className="absolute -bottom-[5px] size-2.5 rotate-45 border-solid border-border bg-card"
+              style={{ left: 'var(--arrow, 1rem)', borderBottomWidth: '1px', borderRightWidth: '1px' }}
+            />
           </motion.div>
         )}
       </AnimatePresence>
@@ -441,7 +533,7 @@ export default function Vivi() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 4 }}
             transition={reduced ? { duration: 0 } : { duration: 0.16 }}
-            className="absolute bottom-full left-0 mb-2.5 w-[min(264px,calc(100vw-2rem))] rounded-xl border border-border bg-card p-3 font-mono text-[12px] leading-snug text-foreground shadow-lg"
+            className="absolute bottom-full left-0 mb-2.5 w-[min(264px,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-card p-3 font-mono text-[12px] leading-snug text-foreground shadow-lg"
           >
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">ask vivi</span>
@@ -455,7 +547,7 @@ export default function Vivi() {
                 <p className="mb-2.5">{item.a}</p>
                 <div className="flex items-center justify-between gap-2">
                   <a
-                    href={item.href === '/resume' ? getResumeHref(getActiveRole()) : item.href}
+                    href={item.href}
                                         className="rounded-md bg-primary px-2 py-1 text-[11px] font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"
                   >
                     {item.cta} →
@@ -497,8 +589,8 @@ export default function Vivi() {
           onPointerMove={onMove}
           onPointerUp={onUp}
           onPointerCancel={onUp}
-          className={`relative block size-[60px] ${canDrag ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'} select-none rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:size-20 [-webkit-tap-highlight-color:transparent]`}
-          style={{ filter: 'drop-shadow(0 0 6px rgba(157,148,234,0.4))', touchAction: canDrag ? 'pan-y' : undefined }}
+          className="relative block size-[60px] cursor-grab select-none rounded-lg outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:size-20 [-webkit-tap-highlight-color:transparent]"
+          style={{ filter: 'drop-shadow(0 0 6px rgba(157,148,234,0.4))', touchAction: 'none' }}
         >
           <div ref={squashRef} className="size-full origin-bottom will-change-transform">
             <Sprite spec={shown} />
@@ -506,7 +598,16 @@ export default function Vivi() {
         </button>
         <Sparks burst={b.burst} reduced={reduced} />
         
-        <div className={`absolute top-0 flex flex-col gap-1 ${flip ? 'right-full mr-1' : 'left-full ml-1'} transition-opacity duration-150 motion-reduce:transition-none ${show}`}>
+        {/* close sits on ViVi's outer top corner; speech + sound stack beside ViVi, vertically centred */}
+        <button
+          type="button"
+          className={`${btn} absolute top-0 z-10 ${flip ? 'right-0' : 'left-0'} transition-opacity duration-150 motion-reduce:transition-none ${show}`}
+          aria-label="Dismiss ViVi"
+          onClick={() => b.setHidden(true)}
+        >
+          <X className="size-3" aria-hidden="true" />
+        </button>
+        <div className={`absolute top-1/2 -translate-y-1/2 flex flex-col gap-1 ${flip ? 'right-full mr-1' : 'left-full ml-1'} transition-opacity duration-150 motion-reduce:transition-none ${show}`}>
           <button
             type="button"
             className={btn}
@@ -524,9 +625,6 @@ export default function Vivi() {
             onClick={() => b.setSoundOn(!b.soundOn)}
           >
             {b.soundOn ? <Volume2 className="size-3" aria-hidden="true" /> : <VolumeX className="size-3" aria-hidden="true" />}
-          </button>
-          <button type="button" className={btn} aria-label="Dismiss ViVi" onClick={() => b.setHidden(true)}>
-            <X className="size-3" aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import debounce from 'lodash.debounce'
 import { Button } from '@/components/ui/button'
 import { Menu, X, Github, Linkedin, Mail, Instagram, Rss } from 'lucide-react'
+import type { ComponentType } from 'react'
 
 const XLogo = ({ className }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
@@ -14,6 +15,15 @@ const XLogo = ({ className }: { className?: string }) => (
     <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
   </svg>
 )
+
+const SOCIAL_ICONS: Record<string, ComponentType<{ className?: string }>> = {
+  GitHub: Github,
+  LinkedIn: Linkedin,
+  X: XLogo,
+  Instagram,
+  Email: Mail,
+  RSS: Rss,
+}
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -76,12 +86,19 @@ const Navbar = () => {
   }, [mobileMenuOpen])
 
   useEffect(() => {
+    document.documentElement.dataset.mobileMenuOpen = mobileMenuOpen ? 'true' : 'false'
     if (mobileMenuOpen) {
+      document.documentElement.style.overflow = 'hidden'
       document.body.style.overflow = 'hidden'
     } else {
+      document.documentElement.style.overflow = ''
       document.body.style.overflow = ''
     }
+    window.dispatchEvent(new CustomEvent('cv:mobile-menu', { detail: { open: mobileMenuOpen } }))
+
     return () => {
+      document.documentElement.dataset.mobileMenuOpen = 'false'
+      document.documentElement.style.overflow = ''
       document.body.style.overflow = ''
     }
   }, [mobileMenuOpen])
@@ -100,8 +117,8 @@ const Navbar = () => {
         animate={!shouldReduceMotion && hidden && !mobileMenuOpen ? "hidden" : "visible"}
         transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.35, ease: "easeInOut" }}
         className={cn(
-          'fixed left-1/2 z-30 -translate-x-1/2 transform',
-          'rounded-full backdrop-blur-xl border border-foreground/20 bg-background/60 shadow-lg',
+          'fixed left-1/2 z-[65] -translate-x-1/2 transform',
+          'rounded-full backdrop-blur-xl backdrop-saturate-[1.8] border border-foreground/15 bg-background/40 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_8px_24px_rgb(0_0_0/0.18)]',
           'top-4 lg:top-6 w-[calc(100%-2.5rem)] sm:w-[calc(100%-3rem)] lg:w-[calc(100%-4rem)] max-w-[60rem]'
         )}
       >
@@ -125,7 +142,8 @@ const Navbar = () => {
                 return (
                   <motion.div
                     key={item.href}
-                    whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
+                    whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                    transition={{ duration: 0.15, ease: 'easeOut' }}
                     className="relative"
                   >
                     <Link
@@ -179,9 +197,9 @@ const Navbar = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-20 flex flex-col items-center justify-start bg-background/75 backdrop-blur-2xl border-b border-foreground/10"
+            className="fixed inset-0 z-[55] flex flex-col items-center justify-start bg-background/75 backdrop-blur-2xl backdrop-saturate-150 h-dvh overflow-y-auto"
           >
-            <div className="mx-auto flex flex-col items-start justify-start h-full pt-24 pb-8 px-5 sm:px-6 w-full max-w-5xl">
+            <div className="mx-auto flex flex-col items-start justify-start min-h-full pt-24 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] px-5 sm:px-6 w-full max-w-5xl">
               <nav className="flex flex-col items-start justify-start gap-1 w-full" aria-label="Mobile navigation">
                 {NAV_LINKS.map((item) => {
                   const isActive = activePath.startsWith(item.href) && item.href !== "/";
@@ -208,51 +226,29 @@ const Navbar = () => {
                 })}
               </nav>
 
-              <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.1 + NAV_LINKS.length * 0.06 + 0.05, duration: 0.3 }}
-                className="mt-auto flex flex-col items-center gap-5 w-full"
-              >
-                <div className="flex flex-nowrap items-center justify-center gap-1.5 sm:gap-3 text-center w-full">
+              <div className="mt-auto flex flex-col items-center gap-5 w-full">
+                <div className="flex flex-nowrap items-center justify-center gap-1.5 sm:gap-3 w-full">
                   {SOCIAL_LINKS.map((link) => {
-                    const Icon =
-                      link.label === 'GitHub' ? Github :
-                      link.label === 'LinkedIn' ? Linkedin :
-                      link.label === 'Email' ? Mail :
-                      link.label === 'X' ? XLogo :
-                      link.label === 'Instagram' ? Instagram :
-                      link.label === 'RSS' ? Rss : Rss;
-
+                    const Icon = SOCIAL_ICONS[link.label] ?? Rss
                     return (
                       <a
                         key={link.label}
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex size-10 items-center justify-center rounded-full hover:bg-muted text-foreground transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex size-10 items-center justify-center rounded-full border border-border/60 bg-secondary/30 text-foreground transition-colors motion-reduce:transition-none hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         aria-label={link.label}
                       >
                         <Icon className="w-5 h-5" />
                       </a>
-                    );
+                    )
                   })}
                 </div>
 
-                <p className="text-muted-foreground mx-auto max-w-[20rem] text-center text-sm leading-relaxed" aria-label="copyright and license">
-                  &copy; {new Date().getFullYear()} · built at IIT Roorkee ·{' '}
-                  <Link
-                    href="https://github.com/curiousvolt/portfolio"
-                    className="text-foreground"
-                    external
-                    underline
-                  >
-                    Open-source
-                  </Link>{' '}
-                  under MIT
+                <p className="text-muted-foreground mx-auto text-center text-sm">
+                  &copy; {new Date().getFullYear()} CuriousVolt
                 </p>
-              </motion.div>
+              </div>
             </div>
           </motion.div>
         )}

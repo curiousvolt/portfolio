@@ -8,8 +8,6 @@ import Navbar from '@/components/react/navbar'
 import Vivi from '@/components/react/vivi/Vivi'
 import { SITE } from '@/consts'
 import { cn } from '@/lib/utils'
-import SpeedInsights from "@vercel/speed-insights/astro"
-import Analytics from "@vercel/analytics/astro"
 import { ClientRouter } from 'astro:transitions'
 
 const {
@@ -81,11 +79,11 @@ const {
   <body>
     <div class="flex h-fit min-h-screen w-full flex-col gap-y-4 sm:gap-y-6 font-sans">
       <Navbar client:load transition:persist="site-navbar" />
-      <Vivi client:idle transition:persist="vivi" />
-      <main class="flex grow flex-col bg-background animate-fade-in w-full min-w-0" aria-label="Main content" role="main">
+      <Vivi client:only="react" transition:persist="vivi" />
+      <main class="flex grow flex-col animate-fade-in w-full min-w-0" aria-label="Main content" role="main">
         <div
           class={cn(
-            'mx-auto flex grow flex-col gap-y-4 sm:gap-y-6 px-5 sm:px-6 lg:px-8 pt-30 sm:pt-32 lg:pt-36 pb-10 sm:pb-12 lg:pb-14 w-full min-w-0',
+            'mx-auto flex grow flex-col gap-y-4 sm:gap-y-6 px-5 sm:px-6 lg:px-8 pt-26 sm:pt-28 lg:pt-32 pb-4 sm:pb-10 lg:pb-12 w-full min-w-0',
             !isWide && 'max-w-5xl'
           )}
         >
@@ -93,18 +91,63 @@ const {
         </div>
       </main>
       <Footer />
-      <SpeedInsights />
-      <Analytics />
     </div>
     <script>
       import { initAnalytics } from '@/lib/analytics'
       // Card cursor spotlight: one guarded document listener, survives page transitions.
       // Loaded here so static (non-hydrated) cards on Home and tag pages also track the cursor.
       import '@/lib/spotlight'
+
+      const win = window as Window & {
+        __revealObserver?: IntersectionObserver | null
+        __revealBound?: boolean
+      }
+
+      function initReveal() {
+        if (win.__revealObserver) {
+          win.__revealObserver.disconnect()
+          win.__revealObserver = null
+        }
+
+        const targets = document.querySelectorAll<HTMLElement>('[data-reveal]')
+        if (!targets.length) return
+
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (prefersReduced || !('IntersectionObserver' in window)) {
+          targets.forEach((el) => el.setAttribute('data-revealed', 'true'))
+          return
+        }
+
+        document.documentElement.classList.add('reveal-ready')
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return
+              entry.target.setAttribute('data-revealed', 'true')
+              observer.unobserve(entry.target)
+            })
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+        )
+
+        document
+          .querySelectorAll<HTMLElement>('[data-reveal]:not([data-revealed])')
+          .forEach((el) => observer.observe(el))
+
+        win.__revealObserver = observer
+      }
+
       initAnalytics()
-      document.addEventListener('astro:page-load', () => {
-        initAnalytics()
-      })
+      initReveal()
+
+      if (!win.__revealBound) {
+        win.__revealBound = true
+        document.addEventListener('astro:page-load', () => {
+          initAnalytics()
+          initReveal()
+        })
+      }
     </script>
   </body>
 </html>

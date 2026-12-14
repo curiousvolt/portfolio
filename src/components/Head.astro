@@ -12,9 +12,7 @@ import Favicons from './Favicons.astro'
   />
   <meta name="generator" content={Astro.generator} />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-  <meta name="googlebot" content="index, follow" />
   <meta name="google" content="notranslate" />
-  <meta name="revisit-after" content="1 days" />
 
   <!-- SEO Enhancement Tags -->
   <meta name="author" content={SITE.author} />
@@ -61,59 +59,8 @@ import Favicons from './Favicons.astro'
     href={new URL('rss.xml', Astro.site)}
   />
 
-  <!-- KaTeX CSS for LaTeX Mathematics -->
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
-    crossorigin="anonymous"
-  />
 
   <Favicons />
-
-  <script is:inline>
-    // Client-side role persistence: checks ?role=ai|pm in sessionStorage
-    (function () {
-      if (window.__roleBound) return;
-      window.__roleBound = true;
-
-      function applyRole() {
-        try {
-          if (localStorage.getItem('cv_active_role')) {
-            localStorage.removeItem('cv_active_role');
-          }
-          var params = new URLSearchParams(window.location.search);
-          var r = params.get('role');
-          if (r) {
-            r = r.toLowerCase();
-            if (r === 'pm') {
-              sessionStorage.setItem('cv_active_role', r);
-            } else {
-              sessionStorage.removeItem('cv_active_role');
-            }
-          }
-
-          var isPM = (r === 'pm') || (sessionStorage.getItem('cv_active_role') === 'pm');
-          if (isPM) {
-            var links = document.querySelectorAll('a[data-resume-link], a[href*="/resume"]');
-            links.forEach(function(el) {
-              var href = el.getAttribute('href');
-              if (href && !href.includes('resume-pm') && !href.includes('resumepm') && !href.startsWith('#')) {
-                el.setAttribute('href', href.replace('/resume', '/resumepm'));
-              }
-            });
-          }
-        } catch (e) {}
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', applyRole);
-      } else {
-        applyRole();
-      }
-      // Re-apply after every ClientRouter navigation (new page content)
-      document.addEventListener('astro:page-load', applyRole);
-    })();
-  </script>
 
   <slot />
 </head>

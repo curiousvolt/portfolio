@@ -6,11 +6,7 @@ User-agent: *
 Allow: /
 
 # Block access to private directories (if any exist)
-Disallow: /api/
 Disallow: /temp/
-
-# Crawl delay for better server performance
-Crawl-delay: 1
 
 # Sitemap location (single canonical sitemap)
 Sitemap: ${sitemapURL.href}

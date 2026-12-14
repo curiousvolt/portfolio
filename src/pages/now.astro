@@ -1,0 +1,143 @@
+---
+import { Icon } from 'astro-icon/components'
+import Breadcrumbs from '@/components/Breadcrumbs.astro'
+import PageHead from '@/components/PageHead.astro'
+import AgentNodesArt from '@/components/now/AgentNodesArt.astro'
+import NowViviArt from '@/components/now/NowViviArt'
+import StackIconsArt from '@/components/now/StackIconsArt.astro'
+import TerminalArt from '@/components/now/TerminalArt.astro'
+import ThomasonBuildingArt from '@/components/now/ThomasonBuildingArt.astro'
+import WritingArt from '@/components/now/WritingArt.astro'
+import Layout from '@/layouts/Layout.astro'
+import { NOW } from '@/consts'
+
+const currentUrl = Astro.url
+---
+
+<Layout canonicalUrl={currentUrl}>
+  <PageHead
+    slot="head"
+    title="Now"
+    description="What Aman Kumar is building and writing right now."
+  />
+  <div class="flex flex-col">
+    <div class="mb-6 sm:mb-8">
+      <Breadcrumbs items={[{ label: 'Now', icon: 'lucide:radio' }]} />
+    </div>
+
+    <section class="motion-safe:animate-fade-in-up">
+      <div class="flex w-fit items-center gap-x-2 text-primary">
+        <span class="relative flex size-2 shrink-0" aria-hidden="true">
+          <span class="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 motion-safe:animate-ping"></span>
+          <span class="relative inline-flex size-2 rounded-full bg-primary"></span>
+        </span>
+        <p class="font-mono text-xs sm:text-sm uppercase leading-none tracking-widest">Currently</p>
+      </div>
+      <h1 class="font-custom font-semibold text-foreground text-4xl sm:text-5xl leading-[1.1] tracking-tight mt-3">
+        Now
+      </h1>
+      <p class="text-muted-foreground text-base max-w-2xl mt-4 leading-relaxed">
+        What's on my plate at the moment. Roughly half of it works.
+      </p>
+      <p class="mt-2 font-mono text-[12px] text-muted-foreground/70">updated {NOW.updated}</p>
+
+      <div class="mt-10 flex flex-col gap-y-10">
+        {NOW.sections.map((section) => (
+          <div>
+            <h2 class="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-widest">
+              <Icon name={`lucide:${section.icon}`} class="size-4 text-primary shrink-0" aria-hidden="true" />
+              {section.title}
+            </h2>
+            <ul class="mt-4 flex flex-col gap-y-3">
+              {section.items.map((item) => (
+                <li class="now-card group relative flex items-center justify-between gap-4 sm:gap-6 overflow-hidden rounded-xl border border-border/60 bg-card px-4 py-3.5 sm:px-5 sm:py-4">
+                  <div class="relative z-10 min-w-0 flex-1">
+                    <p class="text-foreground font-medium leading-snug">{item.text}</p>
+                    {item.note && <p class="text-muted-foreground text-sm mt-1 leading-relaxed">{item.note}</p>}
+                    {item.tags && item.tags.length > 0 && (
+                      <div class="mt-2.5 flex flex-wrap gap-1.5">
+                        {item.tags.map((tag) => (
+                          <span class="rounded-full border border-border/70 bg-muted/40 px-2 py-0.5 font-mono text-[11px] leading-none text-muted-foreground">
+                            #{tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {item.art && (
+                    <div
+                      class="absolute inset-y-0 right-3 flex items-center justify-end pointer-events-none select-none opacity-65 [mask-image:linear-gradient(to_right,transparent,black_75%)] sm:static sm:shrink-0 sm:opacity-100 sm:[mask-image:none]"
+                      aria-hidden="true"
+                    >
+                      {item.art === 'agents' && <AgentNodesArt />}
+                      {item.art === 'vivi' && <NowViviArt client:visible />}
+                      {item.art === 'writing' && <WritingArt />}
+                      {item.art === 'stack' && <StackIconsArt />}
+                      {item.art === 'terminal' && <TerminalArt />}
+                      {item.art === 'thomason' && <ThomasonBuildingArt />}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  declare global {
+    interface Window {
+      __nowArtBound?: boolean
+      __nowArtObserver?: IntersectionObserver
+    }
+  }
+
+  function initNowCards() {
+    window.__nowArtObserver?.disconnect()
+    window.__nowArtObserver = undefined
+
+    const cards = document.querySelectorAll<HTMLElement>('.now-card')
+    if (!cards.length) return
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      cards.forEach((card) => {
+        card.dataset.inView = 'true'
+      })
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            ;(entry.target as HTMLElement).dataset.inView = 'true'
+            obs.unobserve(entry.target)
+          }
+        }
+      },
+      { threshold: 0.1 },
+    )
+
+    cards.forEach((card) => {
+      if (card.dataset.inView !== 'true') {
+        observer.observe(card)
+      }
+    })
+    window.__nowArtObserver = observer
+  }
+
+  if (!window.__nowArtBound) {
+    window.__nowArtBound = true
+    document.addEventListener('astro:page-load', initNowCards)
+    document.addEventListener('astro:before-swap', () => {
+      window.__nowArtObserver?.disconnect()
+      window.__nowArtObserver = undefined
+    })
+  }
+
+  initNowCards()
+</script>

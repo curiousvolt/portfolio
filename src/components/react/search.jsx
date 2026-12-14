@@ -88,7 +88,7 @@ function Search({ searchList, initialPosts }) {
       <hr className="my-6 border-border/60" />
       <div className={cn('flex flex-wrap items-center justify-between gap-2 mb-4', !query && 'hidden')}>
         <h2 className="text-base font-semibold text-foreground">
-          {filteredPosts.length} posts found
+          {filteredPosts.length} {filteredPosts.length === 1 ? 'post' : 'posts'} found
         </h2>
         <p className="text-sm text-muted-foreground">
           Search results for: <strong className="text-foreground">{query}</strong>

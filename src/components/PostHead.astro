@@ -28,6 +28,8 @@ const postCanonicalUrl = new URL(postUrlWithoutTrailingSlash, SITE.href).toStrin
 ---
 
 <title>{seoTitle}</title>
+<!-- KaTeX styles only where maths can appear -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
 <meta name="description" content={optimizedDescription} />
 <!-- viewport and robots are set globally in base head -->
 <meta name="author" content={author} />

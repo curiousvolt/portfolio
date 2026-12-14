@@ -17,8 +17,8 @@ declare global {
 export const SPOTLIGHT_GLOW_CLASS =
   'pointer-events-none absolute inset-0 -z-10 rounded-[inherit] opacity-0 transition-opacity duration-300 ' +
   'group-hover:opacity-100 motion-reduce:group-hover:opacity-50 ' +
-  'bg-[image:radial-gradient(420px_circle_at_var(--mx,50%)_var(--my,50%),color-mix(in_oklch,var(--primary)_10%,transparent),transparent_60%)] ' +
-  'dark:bg-[image:radial-gradient(420px_circle_at_var(--mx,50%)_var(--my,50%),color-mix(in_oklch,var(--primary)_15%,transparent),transparent_60%)]'
+  'bg-[image:radial-gradient(300px_circle_at_var(--mx,50%)_var(--my,50%),color-mix(in_oklch,var(--primary)_4%,transparent),transparent_70%)] ' +
+  'dark:bg-[image:radial-gradient(300px_circle_at_var(--mx,50%)_var(--my,50%),color-mix(in_oklch,var(--primary)_5%,transparent),transparent_70%)]'
 
 export function initSpotlight(): void {
   if (typeof window === 'undefined' || window.__spotlightBound) return

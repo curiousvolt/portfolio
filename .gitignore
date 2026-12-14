@@ -15,3 +15,7 @@ teaser.pptx
 
 # private reference material (signature photo, art references), never deployed
 _private/
+
+# wrangler
+.wrangler/
+.dev.vars

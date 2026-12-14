@@ -1,27 +1,27 @@
-import { Star, GitFork } from 'lucide-react'
+import { Star, GitFork, ArrowUpRight } from 'lucide-react'
 import type { GitHubRepo } from '@/consts'
 
-export const GithubRepoCard = ({ repo }: { repo: GitHubRepo }) => {
-  return (
-    <a href={repo.url} target="_blank" rel="noopener noreferrer" className="block group p-4 rounded-2xl border border-border/50 bg-card/20 hover:bg-secondary/30 hover:border-border/80 transition-all duration-300 mb-4">
-      <div className="flex justify-between items-start gap-4 mb-2">
-        <h4 className="text-base font-mono font-bold text-foreground group-hover:underline">
-          {repo.name}
-        </h4>
-        <div className="flex flex-col items-end gap-1.5 text-xs sm:text-sm font-medium text-muted-foreground shrink-0">
-          <div className="flex items-center gap-1.5"><Star size={16} className="text-yellow-500" strokeWidth={2.5} /> {repo.stars}</div>
-          <div className="flex items-center gap-1.5"><GitFork size={16} strokeWidth={2.5} /> {repo.forks}</div>
-        </div>
-      </div>
-      {repo.description && (
-        <p className="text-sm text-muted-foreground mb-4 pr-8 line-clamp-2 leading-relaxed">
-          {repo.description}
-        </p>
+export const GithubRepoCard = ({ repo }: { repo: GitHubRepo }) => (
+  <a
+    href={repo.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="group flex h-full flex-col gap-2 rounded-2xl border border-border/60 bg-card p-4 sm:p-5 shadow-2xs transition-[border-color,box-shadow,transform] duration-200 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5"
+  >
+    <div className="flex items-start justify-between gap-3">
+      <h3 className="font-mono text-[15px] font-bold text-foreground break-all">{repo.name}</h3>
+      <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-[color,transform] group-hover:text-primary motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" aria-hidden="true" />
+    </div>
+    {repo.description && <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">{repo.description}</p>}
+    <div className="mt-auto flex items-center gap-4 pt-2 text-xs font-medium text-muted-foreground">
+      {repo.language && (
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+          {repo.language}
+        </span>
       )}
-      <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-widest">
-        <span className="w-2.5 h-2.5 rounded-full bg-primary"></span>
-        {repo.language}
-      </div>
-    </a>
-  )
-}
+      <span className="inline-flex items-center gap-1" title="Stars"><Star className="size-3.5" aria-hidden="true" /> {repo.stars}</span>
+      <span className="inline-flex items-center gap-1" title="Forks"><GitFork className="size-3.5" aria-hidden="true" /> {repo.forks}</span>
+    </div>
+  </a>
+)

@@ -1,0 +1,106 @@
+---
+name: 'Crux'
+description: 'Courses where you build one real project each, stage by stage, with tests on your own computer that check your work against real tools.'
+tags: ['python', 'c++', 'systems', 'learning']
+image: './crux-title.webp'
+link: 'https://crux.curiousvolt.com'
+repo: 'https://github.com/curiousvolt/crux'
+startDate: '2026-12-12'
+status: 'Shipped'
+---
+
+## What it is
+
+Crux is a set of courses where you build one real project each, one stage at a time. You write all the code
+yourself, in your own editor. After each stage, tests run on your own computer and check your program, often
+against a tool that already exists: zlib, SQLite, nats-server or llama.cpp. When a stage passes, the next one
+opens. There is no account and no server: your code, progress and notes stay with you.
+
+## The courses
+
+| Course | You build | Language | Stages | Checked against |
+|---|---|---|---|---|
+| `compression` | Your own gzip, from counting bytes to a `.gz` file real tools can open | Python | 11 | zlib, Python's `gzip` |
+| `crash-db` | A key-value store that survives crashes and power cuts, then a Raft cluster | Python | 14 | SQLite, a linearizability check |
+| `msg-bus` | Lock-free queues measured in nanoseconds, then a TCP broker | C++ | 12 | rigtorp's queues, nats-server |
+| `llm-engine` | An inference engine for the real Qwen3-0.6B model | C++ | 14 | llama.cpp, HF Transformers |
+| `agent-energy` | A calculator that predicts the energy of LLM agent designs | Python | 13 | Measured GPU runs |
+
+## Start a course
+
+You need Python 3.14 and Git. The two C++ courses also need g++. These lines download only the gzip course:
+
+```sh
+git clone --filter=blob:none --sparse https://github.com/curiousvolt/crux
+cd crux
+git sparse-checkout set cli ui courses/compression
+python cli/crux.py start compression
+```
+
+The last line creates your code folder, starts the local site and opens the course in your browser. Next time,
+run only that line. To add another course, run `start` with its name and it downloads first.
+
+## How a stage works
+
+1. Read the lesson: what you are building, the idea, a few exact pages to read, your task, how it is tested and
+   common mistakes.
+2. Write the code in `solutions/<course>`, in your own editor.
+3. Run the tests from the stage page or the terminal. Earlier stages run again, so you know if a change broke
+   something.
+4. Pass, and the next stage opens. A failure shows what was run, what was expected and what came back.
+
+A hint opens after 7 tries and the reference solution after 10. A run only counts as a try if you changed your
+code.
+
+| Command | What it does |
+|---|---|
+| `python cli/crux.py test` | Tests the stage you are on |
+| `python cli/crux.py status` | Shows every stage, passed or not, and your tries |
+| `python cli/crux.py start <course>` | Opens the local site |
+
+## Technical structure
+
+The runner starts your program as a separate process and checks its output, so the tests do not care how your
+code is organised. Speed stages compare you with the real tool on the same machine, as a ratio, so the bar is
+fair on slow and fast computers alike. Everything runs on the Python standard library.
+
+```
+cli/            the crux command, the stage runner and the local site's server
+ui/             the local site (plain HTML, CSS and JavaScript)
+site/           builds the read-only website
+courses/<name>/
+  course.json   stages, reading lists, hints
+  stages/       one lesson per stage
+  tests/        one test file per stage
+  reference/    a full solution
+  broken/       wrong solutions, each failing at a named stage
+  starter/      what the learner begins with
+  future.md     ideas for after the last stage
+CONTRACT.md     the rules every course follows
+```
+
+## Add your own course
+
+A course is just a folder of Markdown, JSON and test files under `courses/`.
+
+1. **Lay out the folder** as above, with 10 to 15 stages that each add a small working step.
+2. **Describe it** in `course.json`: title, language, and for every stage its lesson, test, command, hint and
+   4 to 5 reading links.
+3. **Write the lessons**, one Markdown file per stage.
+4. **Write the tests.** Each file defines `run(ctx)` and raises `Fail` with a message a beginner can act on.
+5. **Add broken solutions**, each with one realistic mistake that must fail at a named stage.
+6. **Validate** it:
+
+```sh
+python cli/crux.py validate my-course
+```
+
+This passes only when the reference solution passes every stage and every broken solution fails exactly where
+it says. If a broken one slips through, the test has a hole. Then add the course to the CI matrix, the README
+table and the guide, and open a pull request. The full steps are in
+[CONTRIBUTING.md](https://github.com/curiousvolt/crux/blob/main/CONTRIBUTING.md).
+
+## Platforms
+
+Windows runs all five courses. Linux runs `compression`, `crash-db` and `agent-energy`; the two C++ courses are
+not there yet. `llm-engine` downloads a 639 MB model once and needs a processor with AVX2.
