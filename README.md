@@ -18,7 +18,8 @@
   <a href="https://curiousvolt.com/blog"><b>Blog</b></a> ·
   <a href="https://curiousvolt.com/projects"><b>Projects</b></a> ·
   <a href="https://curiousvolt.com/about"><b>About</b></a> ·
-  <a href="#run-it-locally"><b>Run it locally</b></a>
+  <a href="#run-it-locally"><b>Run it locally</b></a> ·
+  <a href="#contributing"><b>Contributing</b></a>
 </p>
 
 ---
@@ -66,6 +67,15 @@ public/          files served as they are
 
 To publish a post, add a folder with an `index.mdx` in `src/content/blog/`. The frontmatter fields are defined in
 `src/content.config.ts`.
+
+## Contributing
+
+Spotted a typo, a broken link or a bug? [Open an issue](https://github.com/curiousvolt/portfolio/issues) or send a
+pull request:
+
+1. Fork the repository and create a branch.
+2. Make your change and check that `npm run build` passes.
+3. Open a pull request that says what changed and why.
 
 ## License
 
