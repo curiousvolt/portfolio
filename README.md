@@ -1,8 +1,36 @@
-# CuriousVolt
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
+    <img alt="CuriousVolt: AI agents, LLM tools, and the odd gadget teardown" src=".github/assets/banner-light.svg" width="560">
+  </picture>
+</p>
 
-The source for [curiousvolt.com](https://curiousvolt.com): my portfolio, blog and project notes.
+<p align="center">
+  <img alt="Astro 5" src="https://img.shields.io/badge/astro-5-ff5d01">
+  <img alt="React 19" src="https://img.shields.io/badge/react-19-149eca">
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/tailwind-4-38bdf8">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f"></a>
+  <a href="https://curiousvolt.com"><img alt="Website" src="https://img.shields.io/badge/website-curiousvolt.com-f2a541"></a>
+</p>
 
-Built with Astro, React, Tailwind CSS and MDX, and served as static files from Cloudflare Workers.
+<p align="center">
+  <a href="https://curiousvolt.com"><b>Website</b></a> ·
+  <a href="https://curiousvolt.com/blog"><b>Blog</b></a> ·
+  <a href="https://curiousvolt.com/projects"><b>Projects</b></a> ·
+  <a href="https://curiousvolt.com/about"><b>About</b></a> ·
+  <a href="#run-it-locally"><b>Run it locally</b></a>
+</p>
+
+---
+
+**CuriousVolt** is my portfolio, blog and project notes. It is built with Astro, React, Tailwind CSS and MDX, and
+served as static files from Cloudflare Workers.
+
+<p align="center">
+  <a href="https://curiousvolt.com">
+    <img alt="The CuriousVolt home page" src=".github/assets/preview.png" width="820">
+  </a>
+</p>
 
 ## Run it locally
 
@@ -36,7 +64,8 @@ src/
 public/          files served as they are
 ```
 
-To publish a post, add a folder with an `index.mdx` in `src/content/blog/`. The frontmatter fields are defined in `src/content.config.ts`.
+To publish a post, add a folder with an `index.mdx` in `src/content/blog/`. The frontmatter fields are defined in
+`src/content.config.ts`.
 
 ## License
 
