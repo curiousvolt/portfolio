@@ -169,11 +169,3 @@ export function initAnalytics() {
     }
   }, { capture: true })
 }
-
-export function trackEvent(name: string, data?: Record<string, string | number | boolean | null>) {
-  try {
-    track(name, data)
-  } catch (err) {
-    console.debug('[Analytics] Failed to track event:', name, err)
-  }
-}

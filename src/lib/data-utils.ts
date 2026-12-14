@@ -76,26 +76,6 @@ export async function getSortedTags(): Promise<
     })
 }
 
-export function groupPostsByYear(
-  posts: CollectionEntry<'blog'>[],
-): Record<string, CollectionEntry<'blog'>[]> {
-  return posts.reduce(
-    (acc: Record<string, CollectionEntry<'blog'>[]>, post) => {
-      const year = post.data.date.getFullYear().toString()
-      ;(acc[year] ??= []).push(post)
-      return acc
-    },
-    {},
-  )
-}
-
-export async function getPostsByAuthor(
-  authorId: string,
-): Promise<CollectionEntry<'blog'>[]> {
-  const posts = await getAllPosts()
-  return posts.filter((post) => post.data.authors?.includes(authorId))
-}
-
 export async function getPostsByTag(
   tag: string,
 ): Promise<CollectionEntry<'blog'>[]> {
@@ -108,22 +88,4 @@ export async function getAllProjects(): Promise<CollectionEntry<'projects'>[]> {
   // Newest first; projects without a startDate go last
   return projects
     .sort((a, b) => (b.data.startDate?.valueOf() ?? 0) - (a.data.startDate?.valueOf() ?? 0))
-} 
-
-export async function getProjectsFeaturedTags(maxCount: number): Promise<string[]> {
-  const projects = await getAllProjects()
-  const tags = new Set<string>()
-
-  for (const project of projects) {
-    if (project.data.tags) {
-      for (const tag of project.data.tags) {
-        tags.add(tag)
-      }
-    }
-    if (tags.size >= maxCount) {
-      break
-    }
-  }
-
-  return Array.from(tags).slice(0, maxCount)
 }

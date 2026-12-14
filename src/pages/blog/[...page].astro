@@ -19,11 +19,15 @@ export async function getStaticPaths({
 
 const { page } = Astro.props
 const searchList = await getAllPosts()
-const currentUrl = Astro.url;
 ---
 
-<Layout canonicalUrl={currentUrl}>
-  <PageHead slot="head" title="Blog" />
+<Layout>
+  <PageHead
+    slot="head"
+    title={page.currentPage > 1 ? `Blog (Page ${page.currentPage})` : 'Blog'}
+    description="Notes and essays by Aman Kumar on AI, products, and whatever I couldn't stop thinking about."
+    image="/image/page/blog.png"
+  />
   
   <div class="flex flex-col">
     <div class="mb-6 sm:mb-8">

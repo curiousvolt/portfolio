@@ -16,6 +16,10 @@ Sitemap: ${sitemapURL.href}
 `
 
 export const GET: APIRoute = ({ site }) => {
-  const sitemapURL = new URL('sitemap.xml', site)
-  return new Response(getRobotsTxt(sitemapURL))
+  const sitemapURL = new URL('sitemap.xml', site ?? SITE.href)
+  return new Response(getRobotsTxt(sitemapURL).trimStart(), {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+    },
+  })
 }

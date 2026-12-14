@@ -5,7 +5,7 @@ import TableOfContents from '@/components/TableOfContents.astro'
 import { badgeVariants } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import Layout from '@/layouts/Layout.astro'
-import { getAllProjects } from '@/lib/data-utils'
+import { getAllProjects, getAllTags } from '@/lib/data-utils'
 import { cn } from '@/lib/utils'
 import { Icon } from 'astro-icon/components'
 import { Image } from 'astro:assets'
@@ -24,23 +24,32 @@ export async function getStaticPaths() {
 
 const project = Astro.props
 const { Content, headings } = await render(project)
+const blogTags = await getAllTags()
+
+const canonicalProjectUrl = new URL(`/projects/${project.id}/`, Astro.site || SITE.href).toString();
+const modifiedDate = project.data.endDate || project.data.startDate;
 
 const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'Projects',
-  headline: project.data.name,
-  datePublished: project.data.startDate || '',
-  dateModified: project.data.endDate || project.data.startDate || '',
-  author: {
-    '@type': 'Person',
-    name: SITE.author,
+  '@type': 'CreativeWork',
+  name: project.data.name,
+  description: project.data.description,
+  url: canonicalProjectUrl,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonicalProjectUrl,
   },
   image: new URL(`/image/${project.id}.png`, Astro.site || SITE.href).toString(),
-  keywords: project.data.tags ? project.data.tags.join(', ') : '',
-  description: project.data.description || '',
+  author: {
+    '@type': 'Person',
+    '@id': `${SITE.href}/#person`,
+    name: SITE.author,
+    url: `${SITE.href}/`,
+  },
+  ...(project.data.startDate ? { datePublished: project.data.startDate.toISOString() } : {}),
+  ...(modifiedDate ? { dateModified: modifiedDate.toISOString() } : {}),
+  ...(project.data.tags?.length ? { keywords: project.data.tags.join(', ') } : {}),
 }
-const currentUrl = Astro.url;
-const canonicalProjectUrl = new URL(`/projects/${project.id}/`, Astro.site || SITE.href).toString();
 
 const status = project.data.status || 'Building'
 const statusConfig: Record<string, { dot: string; pulse: boolean; label: string; hint: string }> = {
@@ -66,14 +75,15 @@ const statusConfig: Record<string, { dot: string; pulse: boolean; label: string;
 const currentStatus = statusConfig[status] || statusConfig.Building
 ---
 
-<Layout canonicalUrl={currentUrl} isWide={true}> 
+<Layout isWide={true}> 
   <PageHead 
     slot="head" 
     title={project.data.name} 
     description={project.data.description} 
-    image={project.data.image?.src || `/image/${project.id}.png`} 
+    image={`/image/${project.id}.png`} 
   />
   <script
+    slot="head"
     type="application/ld+json"
     is:inline
     set:html={JSON.stringify(structuredData)}
@@ -130,18 +140,22 @@ const currentStatus = statusConfig[status] || statusConfig.Building
 
             {
               project.data.tags && project.data.tags.length > 0 ? (
-                project.data.tags.map((tag) => (
-                  <a
-                    href={`/tags/${tag}`}
-                    class={cn(
+                project.data.tags.map((tag) => {
+                  // Tag pages only exist for blog tags; other tags stay as plain chips.
+                  const Chip = blogTags.has(tag) ? 'a' : 'span'
+                  return (
+                    <Chip
+                      href={Chip === 'a' ? `/tags/${tag}` : undefined}
+                      class={cn(
                       badgeVariants({ variant: 'secondary' }),
                       'min-h-7 px-2.5 py-1 text-[13px] leading-none rounded-full transition-[transform,border-color,background-color,color] duration-200 hover:border-primary/40 motion-safe:hover:-translate-y-0.5'
                     )}
-                  >
-                    <Icon name="lucide:hash" class="size-3 shrink-0" />
-                    {tag}
-                  </a>
-                ))
+                    >
+                      <Icon name="lucide:hash" class="size-3 shrink-0" />
+                      {tag}
+                    </Chip>
+                  )
+                })
               ) : (
                 <span class="text-muted-foreground text-sm">
                   No tags available

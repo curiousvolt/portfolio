@@ -10,8 +10,6 @@ const sideProjects = (await getCollection('sideProjects')).sort(
 )
 const media = await getCollection('media')
 
-const currentUrl = Astro.url;
-
 import { GITHUB_REPOS } from '@/consts'
 // Retired projects that shouldn't resurface on the GitHub tab
 const HIDDEN_REPOS = ['donatenow', 'govind-bhavan']
@@ -86,8 +84,13 @@ try {
 }
 ---
 
-<Layout canonicalUrl={currentUrl}>
-  <PageHead slot="head" title="About" />
+<Layout>
+  <PageHead
+    slot="head"
+    title="About"
+    description="About Aman Kumar — pre-final-year EE student building AI agents, LLM tooling, weekend builds, and open-source projects."
+    image="/image/page/about.png"
+  />
   <div class="flex flex-col min-w-0">
     <div class="mb-6 sm:mb-8">
       <Breadcrumbs items={[{ label: 'About', icon: 'lucide:user' }]} />

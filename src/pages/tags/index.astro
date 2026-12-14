@@ -8,11 +8,15 @@ import { getSortedTags } from '@/lib/data-utils'
 import { Icon } from 'astro-icon/components'
 
 const sortedTags = await getSortedTags()
-const currentUrl = Astro.url;
 ---
 
-<Layout canonicalUrl={currentUrl}>
-  <PageHead slot="head" title="Tags" />
+<Layout>
+  <PageHead
+    slot="head"
+    title="Tags"
+    description="Browse all topics and tags across Aman Kumar's blog posts on CuriousVolt."
+    image="/image/page/tags.png"
+  />
   <Breadcrumbs items={[{ label: 'Tags', icon: 'lucide:tags' }]} />
 
   <h1 class="text-3xl font-bold mb-4">Tags</h1>

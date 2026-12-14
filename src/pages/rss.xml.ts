@@ -13,23 +13,25 @@ export const GET: APIRoute = async ({ site }) => {
     const now = new Date();
     const lastBuildDate = posts.length > 0 ? posts[0].data.date : now;
 
+    const baseSite = site ?? SITE.href;
+
     return rss({
       title: `${SITE.title}: notes by ${SITE.author}`,
       description: SITE.metaDescription,
-      site: site ?? SITE.href.replace(/\/$/, ''),
-      trailingSlash: false,
+      site: baseSite,
+      trailingSlash: true,
       customData: `
         <language>${SITE.locale || 'en-us'}</language>
         <lastBuildDate>${lastBuildDate.toUTCString()}</lastBuildDate>
         <ttl>60</ttl>
-        <managingEditor>${SITE.author} (${SITE.email})</managingEditor>
-        <webMaster>${SITE.author} (${SITE.email})</webMaster>
+        <managingEditor>${SITE.email} (${SITE.author})</managingEditor>
+        <webMaster>${SITE.email} (${SITE.author})</webMaster>
         <image>
-          <url>${new URL('/ogImage.png', site ?? SITE.href).href}</url>
+          <url>${new URL('/ogImage.png', baseSite).href}</url>
           <title>${SITE.title}</title>
-          <link>${site ?? SITE.href}</link>
+          <link>${new URL('/', baseSite).href}</link>
         </image>
-        <atom:link href="${new URL('/rss.xml', site ?? SITE.href).href}" rel="self" type="application/rss+xml" />
+        <atom:link href="${new URL('/rss.xml', baseSite).href}" rel="self" type="application/rss+xml" />
       `.trim(),
       xmlns: {
         atom: 'http://www.w3.org/2005/Atom'

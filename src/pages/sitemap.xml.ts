@@ -21,15 +21,17 @@ export const GET: APIRoute = async (context) => {
   ]);
 
   const now = new Date();
-  const latestBlogDate = blogPosts.reduce((max, post) => {
+  const maxBlogDate = blogPosts.reduce((max, post) => {
     if (!post.data.draft && post.data.date > max) return post.data.date;
     return max;
-  }, new Date(0)) || now;
+  }, new Date(0));
+  const latestBlogDate = maxBlogDate.getTime() > 0 ? maxBlogDate : now;
 
-  const latestProjectDate = projects.reduce((max, project) => {
-    const projectDate = project.data.endDate || project.data.startDate || now;
-    return projectDate > max ? projectDate : max;
-  }, new Date(0)) || now;
+  const maxProjectDate = projects.reduce((max, project) => {
+    const projectDate = project.data.endDate || project.data.startDate;
+    return projectDate && projectDate > max ? projectDate : max;
+  }, new Date(0));
+  const latestProjectDate = maxProjectDate.getTime() > 0 ? maxProjectDate : now;
 
   const latestTagsDate = latestBlogDate;
 
@@ -79,8 +81,9 @@ export const GET: APIRoute = async (context) => {
 
   for (const post of blogPosts) {
     if (post.data.draft) continue;
+    const encodedPostId = post.id.split('/').map(encodeURIComponent).join('/');
     urls.push({
-      loc: `${baseUrl}/blog/${encodeURIComponent(post.id)}/`,
+      loc: `${baseUrl}/blog/${encodedPostId}/`,
       lastmod: formatDate(post.data.date),
       changefreq: 'monthly',
       priority: 0.8
@@ -89,8 +92,9 @@ export const GET: APIRoute = async (context) => {
 
   for (const project of projects) {
     const projectDate = project.data.endDate || project.data.startDate || now;
+    const encodedProjectId = project.id.split('/').map(encodeURIComponent).join('/');
     urls.push({
-      loc: `${baseUrl}/projects/${encodeURIComponent(project.id)}/`,
+      loc: `${baseUrl}/projects/${encodedProjectId}/`,
       lastmod: formatDate(projectDate),
       changefreq: 'yearly',
       priority: 0.6

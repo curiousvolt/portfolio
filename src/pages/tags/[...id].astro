@@ -3,6 +3,7 @@ import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import PageHead from '@/components/PageHead.astro'
 import BlogCard from '@/components/react/blog-card'
 import Layout from '@/layouts/Layout.astro'
+import { SITE } from '@/consts'
 import { getAllTags, getPostsByTag } from '@/lib/data-utils'
 import { Icon } from 'astro-icon/components'
 
@@ -25,14 +26,13 @@ export async function getStaticPaths() {
 }
 
 const { tag, posts } = Astro.props
-const currentUrl = Astro.url;
 ---
 
-<Layout canonicalUrl={currentUrl}>
+<Layout>
   <PageHead
     slot="head"
     title={`Posts tagged with "${tag}"`}
-    description={`Everything I've written about ${tag}, so far.`}
+    description={`Read ${posts.length} ${posts.length === 1 ? 'post' : 'posts'} tagged with "${tag}" by ${SITE.author} on ${SITE.title}.`}
   />
   <Breadcrumbs
     items={[

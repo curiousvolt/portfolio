@@ -18,12 +18,15 @@ export async function getStaticPaths({
 }
 
 const { page } = Astro.props
-const projectData = await getAllProjects()
-const currentUrl = Astro.url;
 ---
 
-<Layout canonicalUrl={currentUrl}>
-  <PageHead slot="head" title="Projects" />
+<Layout>
+  <PageHead
+    slot="head"
+    title={page.currentPage > 1 ? `Projects (Page ${page.currentPage})` : 'Projects'}
+    description="Projects by Aman Kumar on CuriousVolt — things I built to find out if they'd work."
+    image="/image/page/projects.png"
+  />
   <div class="flex flex-col">
     <div class="mb-6 sm:mb-8">
       <Breadcrumbs
@@ -49,7 +52,7 @@ const currentUrl = Astro.url;
         </p>
       </div>
     
-      {projectData.length === 0 && (
+      {page.data.length === 0 && (
         <div class="mt-10 mb-8 rounded-xl border border-dashed border-border/80 px-6 py-16 text-center">
           <p class="text-foreground text-lg font-medium">Nothing on the shelf right now 🔧</p>
           <p class="text-muted-foreground text-sm mt-2">Old builds got retired. New experiments are cooking and will land here soon.</p>
@@ -57,7 +60,7 @@ const currentUrl = Astro.url;
       )}
 
       <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-8 mb-4 items-start">
-        {projectData.map((project) => (
+        {page.data.map((project: any) => (
           <div class="even:sm:mt-14">
             <ProjectCard project={project} />
           </div>

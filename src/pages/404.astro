@@ -5,31 +5,15 @@ import { buttonVariants } from '@/components/ui/button'
 import Layout from '@/layouts/Layout.astro'
 import { cn } from '@/lib/utils'
 import { Icon } from 'astro-icon/components'
-
-const currentUrl = Astro.url;
 ---
 
-<Layout canonicalUrl={currentUrl}>
+<Layout>
   <PageHead 
     slot="head" 
     title="404 - Page Not Found"
     noindex
     description="This page doesn't exist. Possibly never did. Head back to the homepage and poke around my notes instead."
   />
-  
-  <!-- Add 404 structured data -->
-  <script type="application/ld+json" is:inline set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "404 - Page Not Found",
-    "description": "The requested page could not be found on this website.",
-    "url": currentUrl.toString(),
-    "mainEntity": {
-      "@type": "Thing",
-      "name": "404 Error",
-      "description": "Page not found error"
-    }
-  })} />
 
   <section
     class="flex w-full flex-col items-center justify-center py-12 sm:py-20 text-center motion-safe:animate-fade-in-up"

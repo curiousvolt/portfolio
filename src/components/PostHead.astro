@@ -8,11 +8,15 @@ interface Props {
 
 const { post } = Astro.props
 
+const baseSite = Astro.site ?? new URL(SITE.href)
 const title = post.data.title || SITE.title
 const description = post.data.description || SITE.metaDescription
-const postUrl = new URL(`/blog/${post.id}/`, SITE.href).toString()
-const image = new URL(`/image/${post.id}.png`, SITE.href).toString()
-const author = post.data.authors ? post.data.authors.join(', ') : SITE.author
+const encodedPostPath = post.id.split('/').map(encodeURIComponent).join('/')
+const postUrl = new URL(`/blog/${encodedPostPath}/`, baseSite).toString()
+const image = new URL(`/image/${encodedPostPath}.png`, baseSite).toString()
+const authors = post.data.authors?.length ? post.data.authors : [SITE.author]
+const author = authors.join(', ')
+const ogLocale = SITE.locale.replace('-', '_')
 
 // Optimize description for SEO (50-155 chars)
 const descTrimmed = description.trim()
@@ -23,58 +27,8 @@ const optimizedDescription = descTrimmed.length > 155
 // Compose seo title, clamp near 70 chars
 const baseSeoTitle = `${title} | ${SITE.title}`
 const seoTitle = baseSeoTitle.length > 70 ? baseSeoTitle.slice(0, 67) + '...' : baseSeoTitle
-const postUrlWithoutTrailingSlash = postUrl.endsWith('/') ? postUrl.slice(0, -1) : postUrl
-const postCanonicalUrl = new URL(postUrlWithoutTrailingSlash, SITE.href).toString()
----
 
-<title>{seoTitle}</title>
-<!-- KaTeX styles only where maths can appear -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-<meta name="description" content={optimizedDescription} />
-<!-- viewport and robots are set globally in base head -->
-<meta name="author" content={author} />
-<meta name="publisher" content={SITE.title} />
-<meta name="language" content={SITE.locale} />
-<link rel="canonical" href={postCanonicalUrl} />
-{post?.data.tags && <meta name="keywords" content={post.data.tags.join(', ')} />}
-
-<!-- Open Graph Meta Tags -->
-<meta property="og:title" content={baseSeoTitle} />
-<meta property="og:description" content={optimizedDescription} />
-<meta property="og:image" content={image} />
-<meta property="og:image:alt" content={title} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:type" content="article" />
-<meta property="og:locale" content={SITE.locale} />
-<meta property="og:site_name" content={SITE.title} />
-<meta property="og:url" content={postUrl} />
-<meta property="og:author" content={author} />
-
-<!-- Article specific Open Graph -->
-<meta property="article:published_time" content={post.data.date.toISOString()} />
-<meta property="article:author" content={author} />
-<meta property="article:publisher" content={SITE.title} />
-<meta property="article:section" content="Technology" />
-
-<!-- Twitter Card Meta Tags -->
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={baseSeoTitle} />
-<meta name="twitter:description" content={optimizedDescription} />
-<meta name="twitter:image" content={image} />
-<meta name="twitter:image:alt" content={title} />
-<meta name="twitter:creator" content="@curiousvolt" />
-<meta name="twitter:site" content="@curiousvolt" />
-
-{
-  post?.data.tags &&
-    post.data.tags.map((tag: string) => {
-      return <meta property="article:tag" content={tag} />
-    })
-}
-
-<!-- Enhanced JSON-LD Structured Data -->
-<script type="application/ld+json" is:inline set:html={JSON.stringify({
+const structuredData = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "headline": title,
@@ -85,38 +39,93 @@ const postCanonicalUrl = new URL(postUrlWithoutTrailingSlash, SITE.href).toStrin
     "width": 1200,
     "height": 630
   },
-  "author": {
-    "@type": "Person",
-    "name": author,
-    "url": SITE.href
-  },
+  "author": authors.length === 1
+    ? {
+        "@type": "Person",
+        ...(authors[0] === SITE.author ? { "@id": `${SITE.href}/#person` } : {}),
+        "name": authors[0],
+        "url": `${SITE.href}/`
+      }
+    : authors.map((a) => ({
+        "@type": "Person",
+        ...(a === SITE.author ? { "@id": `${SITE.href}/#person` } : {}),
+        "name": a,
+        "url": `${SITE.href}/`
+      })),
   "publisher": {
     "@type": "Organization",
     "name": SITE.title,
-    "url": SITE.href,
+    "url": `${SITE.href}/`,
     "logo": {
       "@type": "ImageObject",
-      "url": new URL("/favicon.ico", SITE.href).toString(),
-      "width": 32,
-      "height": 32
+      "url": new URL("/logo.png", baseSite).toString(),
+      "width": 1000,
+      "height": 1000
     }
   },
   "datePublished": post.data.date.toISOString(),
-  "dateModified": post.data.date.toISOString(),
   "mainEntityOfPage": {
     "@type": "WebPage",
     "@id": postUrl
   },
-  "keywords": post?.data.tags ? post.data.tags.join(', ') : '',
   "url": postUrl,
   "inLanguage": SITE.locale,
   "isPartOf": {
     "@type": "Blog",
-    "@id": new URL("/blog/", SITE.href).toString(),
+    "@id": new URL("/blog/", baseSite).toString(),
     "name": `${SITE.title} Blog`
   },
-  "about": post?.data.tags ? post.data.tags.map(tag => ({
-    "@type": "Thing",
-    "name": tag
-  })) : []
-})} />
+  ...(post.data.tags?.length
+    ? {
+        "keywords": post.data.tags.join(', '),
+        "about": post.data.tags.map((tag) => ({
+          "@type": "Thing",
+          "name": tag
+        }))
+      }
+    : {})
+}
+---
+
+<title>{seoTitle}</title>
+<!-- KaTeX styles only where maths can appear -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+<meta name="description" content={optimizedDescription} />
+<meta
+  name="robots"
+  content={post.data.draft ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'}
+/>
+<meta name="author" content={author} />
+<link rel="canonical" href={postUrl} />
+{post.data.tags && post.data.tags.length > 0 && <meta name="keywords" content={post.data.tags.join(', ')} />}
+
+<!-- Open Graph Meta Tags -->
+<meta property="og:title" content={baseSeoTitle} />
+<meta property="og:description" content={optimizedDescription} />
+<meta property="og:image" content={image} />
+<meta property="og:image:alt" content={title} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:type" content="article" />
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:site_name" content={SITE.title} />
+<meta property="og:url" content={postUrl} />
+
+<!-- Article specific Open Graph -->
+<meta property="article:published_time" content={post.data.date.toISOString()} />
+{authors.map((a) => <meta property="article:author" content={a} />)}
+<meta property="article:section" content="Technology" />
+{post.data.tags?.map((tag: string) => <meta property="article:tag" content={tag} />)}
+
+<!-- Twitter Card Meta Tags -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={baseSeoTitle} />
+<meta name="twitter:description" content={optimizedDescription} />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={title} />
+<meta name="twitter:creator" content="@curiousvolt" />
+<meta name="twitter:site" content="@curiousvolt" />
+<meta name="twitter:domain" content={new URL(SITE.href).hostname} />
+
+<!-- Enhanced JSON-LD Structured Data -->
+<script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />

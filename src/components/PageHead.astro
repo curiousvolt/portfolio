@@ -1,6 +1,5 @@
 ---
-import { SITE } from '@/consts'
-import { SOCIAL_LINKS } from '@/consts'
+import { SITE, SOCIAL_LINKS } from '@/consts'
 interface Props {
   title?: string
   description?: string
@@ -9,6 +8,14 @@ interface Props {
 }
 
 const { title, description = SITE.metaDescription, image: customImage, noindex = false } = Astro.props
+
+const baseSite = Astro.site ?? new URL(SITE.href)
+const rawPath = Astro.url.pathname
+const normalizedPath =
+  rawPath === '/' || rawPath.endsWith('/') || /\.html$/i.test(rawPath)
+    ? rawPath
+    : `${rawPath}/`
+const canonicalUrl = new URL(normalizedPath, baseSite).toString()
 
 const defaultSiteTitle = `${SITE.author} · AI Engineer | ${SITE.title}`
 
@@ -21,9 +28,10 @@ const pageTitle = rawTitle.length > 70 ? rawTitle.slice(0, 67) + '...' : rawTitl
 
 // Resolve link preview image URL
 const ogImageUrl = customImage 
-  ? (customImage.startsWith('http') ? customImage : new URL(customImage, Astro.site || SITE.href).toString())
-  : new URL('/ogImage.png', Astro.site || SITE.href).toString()
+  ? (customImage.startsWith('http') ? customImage : new URL(customImage, baseSite).toString())
+  : new URL('/ogImage.png', baseSite).toString()
 
+const ogLocale = SITE.locale.replace('-', '_')
 const sameAs = SOCIAL_LINKS.filter((l) => l.href.startsWith('http')).map((l) => l.href.split('?')[0])
 
 // Optimize description for SEO (50-155 chars)
@@ -35,10 +43,12 @@ const optimizedDescription = descTrimmed.length > 155
 
 <title>{pageTitle}</title>
 <meta name="description" content={optimizedDescription} />
-<!-- robots set globally in base head; pages can opt out (search engines use the most restrictive) -->
-{noindex && <meta name="robots" content="noindex, follow" />}
-<meta name="language" content={SITE.locale} />
-<link rel="canonical" href={Astro.url} />
+<meta
+  name="robots"
+  content={noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'}
+/>
+<meta name="author" content={SITE.author} />
+<link rel="canonical" href={canonicalUrl} />
 
 <!-- Open Graph Meta Tags (WhatsApp, Facebook, LinkedIn, Discord, etc.) -->
 <meta property="og:title" content={rawTitle} />
@@ -48,9 +58,9 @@ const optimizedDescription = descTrimmed.length > 155
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:type" content="website" />
-<meta property="og:locale" content={SITE.locale} />
+<meta property="og:locale" content={ogLocale} />
 <meta property="og:site_name" content={SITE.title} />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalUrl} />
 
 <!-- Twitter Card Meta Tags -->
 <meta name="twitter:card" content="summary_large_image" />
@@ -63,34 +73,36 @@ const optimizedDescription = descTrimmed.length > 155
 <meta name="twitter:domain" content={new URL(SITE.href).hostname} />
 
 <!-- JSON-LD: the site and the person behind it -->
-<script
-  type="application/ld+json"
-  is:inline
-  set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": `${SITE.href}/#website`,
-        "url": SITE.href,
-        "name": SITE.title,
-        "description": SITE.metaDescription,
-        "inLanguage": SITE.locale,
-        "publisher": { "@id": `${SITE.href}/#person` }
-      },
-      {
-        "@type": "Person",
-        "@id": `${SITE.href}/#person`,
-        "name": SITE.author,
-        "url": SITE.href,
-        "image": `${SITE.href}/me.png`,
-        "jobTitle": "AI Engineer",
-        "description": SITE.metaDescription,
-        "email": `mailto:${SITE.email}`,
-        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Roorkee" },
-        "knowsAbout": ["AI agents", "Large language models", "LLM tooling", "Electrical engineering"],
-        "sameAs": sameAs
-      }
-    ]
-  })}
-/>
+{!noindex && (
+  <script
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": `${SITE.href}/#website`,
+          "url": `${SITE.href}/`,
+          "name": SITE.title,
+          "description": SITE.metaDescription,
+          "inLanguage": SITE.locale,
+          "publisher": { "@id": `${SITE.href}/#person` }
+        },
+        {
+          "@type": "Person",
+          "@id": `${SITE.href}/#person`,
+          "name": SITE.author,
+          "url": `${SITE.href}/`,
+          "image": `${SITE.href}/me.png`,
+          "jobTitle": "AI Engineer",
+          "description": SITE.metaDescription,
+          "email": `mailto:${SITE.email}`,
+          "affiliation": { "@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Roorkee" },
+          "knowsAbout": ["AI agents", "Large language models", "LLM tooling", "Electrical engineering"],
+          "sameAs": sameAs
+        }
+      ]
+    })}
+  />
+)}

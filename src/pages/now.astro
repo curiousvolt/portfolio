@@ -11,13 +11,14 @@ import WritingArt from '@/components/now/WritingArt.astro'
 import Layout from '@/layouts/Layout.astro'
 import { NOW } from '@/consts'
 
-const currentUrl = Astro.url
+
 ---
 
-<Layout canonicalUrl={currentUrl}>
+<Layout>
   <PageHead
     slot="head"
     title="Now"
+    image="/image/page/now.png"
     description="What Aman Kumar is building and writing right now."
   />
   <div class="flex flex-col">

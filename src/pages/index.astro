@@ -14,10 +14,9 @@ import { HeroResumeButton } from '@/components/react/HeroResumeButton'
 
 const blog = await getRecentPosts(3)
 const projects = (await getAllProjects()).slice(0, 3)
-const currentUrl = Astro.url;
 ---
 
-<Layout canonicalUrl={currentUrl}>
+<Layout>
   <PageHead slot="head" title="Aman" />
   <div class="flex flex-col gap-y-16 sm:gap-y-20 pt-2 sm:pt-4 pb-0 w-full max-w-full">
     <div
