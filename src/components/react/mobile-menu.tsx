@@ -60,7 +60,7 @@ const MobileMenu = ({ activePath, latest, onClose }: Props) => {
         data-menu-backdrop
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 bg-background/60 backdrop-blur-[3px]"
+        className="absolute inset-0 bg-background/45 backdrop-blur-[6px]"
         variants={{ closed: { opacity: 0 }, open: { opacity: 1 } }}
         transition={{ duration: shouldReduceMotion ? 0.15 : 0.25 }}
       />
@@ -68,7 +68,7 @@ const MobileMenu = ({ activePath, latest, onClose }: Props) => {
       <motion.div
         role="dialog"
         aria-label="Menu"
-        className="relative flex max-h-[calc(100dvh-5.5rem)] w-full flex-col rounded-t-[28px] border-t border-foreground/15 bg-card shadow-[0_-8px_32px_rgb(0_0_0/0.25)]"
+        className="relative flex max-h-[calc(100dvh-5.5rem)] w-full flex-col rounded-t-[28px] border-t border-foreground/15 bg-background/40 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_-8px_24px_rgb(0_0_0/0.18)] backdrop-blur-xl backdrop-saturate-[1.8]"
         variants={
           shouldReduceMotion
             ? { closed: { opacity: 0 }, open: { opacity: 1 } }
