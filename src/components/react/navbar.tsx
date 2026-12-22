@@ -212,7 +212,7 @@ const Navbar = () => {
                         href={item.href}
                         onClick={() => setMobileMenuOpen(false)}
                         className={cn(
-                          "dark:text-white text-[22px] sm:text-2xl font-semibold font-custom capitalize dark:hover:text-white/80 transition-colors flex items-center min-h-[44px] w-full py-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-md",
+                          "font-sans text-lg font-medium tracking-tight capitalize dark:text-white dark:hover:text-white/80 transition-colors flex items-center min-h-[44px] w-full py-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-md",
                           isActive && "text-primary dark:text-primary"
                         )}
                       >
