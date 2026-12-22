@@ -17,9 +17,9 @@ const normalizedPath =
     : `${rawPath}/`
 const canonicalUrl = new URL(normalizedPath, baseSite).toString()
 
-const defaultSiteTitle = `${SITE.author} · AI Engineer | ${SITE.title}`
+const defaultSiteTitle = `${SITE.author} · Product Engineer | ${SITE.title}`
 
-// Format title: "Aman Kumar · AI Engineer | CuriousVolt" or "<Title> | CuriousVolt"
+// Format title: "Aman Kumar · Product Engineer | CuriousVolt" or "<Title> | CuriousVolt"
 const rawTitle = !title || title === SITE.title || title === 'Aman'
   ? defaultSiteTitle
   : `${title} | ${SITE.title}`
@@ -95,7 +95,7 @@ const optimizedDescription = descTrimmed.length > 155
           "name": SITE.author,
           "url": `${SITE.href}/`,
           "image": `${SITE.href}/me.png`,
-          "jobTitle": "AI Engineer",
+          "jobTitle": "Product Engineer",
           "description": SITE.metaDescription,
           "email": `mailto:${SITE.email}`,
           "affiliation": { "@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Roorkee" },
