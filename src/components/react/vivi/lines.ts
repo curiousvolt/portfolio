@@ -12,7 +12,7 @@ export const LINES = {
     'Summoned once more. You may applaud whenever ready.',
   ],
   home: [
-    'AI engineer by craft, EE by degree. I handle the diplomacy.',
+    'Product engineer by craft, EE by degree. I handle the diplomacy.',
     'The front parlour. All the clever work is a short scroll down.',
     'I do keep the place tidy, though his desk remains a lost cause.',
     'He builds autonomous agents. I am the charming proof of concept.',

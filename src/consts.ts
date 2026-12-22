@@ -5,7 +5,7 @@ export const SITE: Site = {
   description:
     "I'm an electrical engineer by degree - or so I'm told. That's the \"Volt.\" The \"Curious\" part is me poking my nose into everything else, building products, experimenting, breaking things, and learning along the way. This is what I've picked up from doing, not just academics.",
   metaDescription:
-    "Aman Kumar, AI engineer and EE student at IIT Roorkee. Building AI agents, LLM tools, and the odd gadget teardown.",
+    "Aman Kumar, Product engineer and EE student at IIT Roorkee. Building AI agents, LLM tools, and the odd gadget teardown.",
   href: 'https://curiousvolt.com',
   author: 'Aman Kumar',
   locale: 'en-US',

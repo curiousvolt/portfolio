@@ -263,7 +263,7 @@ export const HeroKineticRole = () => {
 
       {/* Role label */}
       <span className="inline-flex items-center min-h-[28px] px-2.5 sm:px-3 py-1 rounded-full border border-border/80 bg-secondary/40 text-foreground text-[13px] sm:text-sm font-medium tracking-tight leading-none whitespace-nowrap shadow-2xs">
-        AI Engineer
+        Product Engineer
       </span>
     </div>
   )
