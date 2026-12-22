@@ -1,0 +1,81 @@
+---
+name: 'Invariant'
+description: 'A working notebook for algorithms: watch an idea move on screen, then build it yourself in pseudocode and C++.'
+tags: ['dsa', 'algorithms', 'c++', 'javascript', 'learning']
+image: './invariant-preview.webp'
+link: 'https://invariant.curiousvolt.com'
+repo: 'https://github.com/curiousvolt/invariant'
+startDate: '2026-12-15'
+status: 'Building'
+---
+
+## What it is
+
+Invariant teaches data structures and algorithms, from sorting onward. You see the idea first, reason it through,
+then build it yourself. AI can already write the code, so Invariant puts the weight on the logic behind it. It
+helps with interviews, but the main point is that working out why an algorithm works is fun.
+
+The full plan is 412 problems across 19 topics. 41 lessons are ready now. There is no account: your solved marks,
+theme and resume point stay in your browser.
+
+## How a lesson works
+
+Every lesson has five chapters:
+
+1. **Idea**: why the problem matters and the key thought behind it. You guess before the answer is shown.
+2. **Watch**: the algorithm runs on screen, step by step, with the matching pseudocode and C++ lit up beside it.
+   The part that is already settled sits on a calm green wash, so you can see the invariant hold.
+3. **Steps**: a guided climb of six questions, one at a time, while the pseudocode grows beside them.
+4. **Build**: you snap command blocks together and fill in the blanks. Check runs your program on test inputs
+   and reports a compile error, a runtime error or a wrong answer, like a judge would.
+5. **Wrap up**: common slips, the cost, links to practise and a button to mark it solved.
+
+Some lessons add a quick test or a **Break it** challenge that asks you for a worst-case input. Sorting also has
+a race between the sorts, and any lesson can open in focus mode. Press `/` or `Ctrl+K` anywhere to search all 412 problems.
+
+## What is ready
+
+| Topic | Ready |
+|---|---|
+| Sorting | 7 of 7 |
+| Arrays | 32 of 32 |
+| Linked list | 1 of 49 |
+| Binary trees | 1 of 32 |
+| Hashing | next |
+| Binary search and 13 more topics | planned |
+
+The problem list follows Striver's A2Z sheet on [takeUforward](https://takeuforward.org/). The explanations,
+animations, questions and code are all written for Invariant.
+
+## Technical structure
+
+It is a static site with no build step and no dependencies: plain ES modules, HTML and CSS, with KaTeX for the
+maths. Each lesson is one self-contained module. Before a lesson ships, a Node script checks it end to end:
+
+- its step generator runs on random inputs,
+- its drawings are checked for overlapping shapes,
+- its C++17 solution is compiled and run with `g++`.
+
+```
+site/
+  data/problems/   one module per lesson
+  data/sheet.js    the full 19-topic, 412-problem list
+  js/              router, player, block builder, runner, search
+tools/             local server, verifier, review printer, drawing check
+AUTHORING.md       how to write a lesson
+```
+
+New sections are written by two AI roles: a builder writes one problem at a time and a reviewer checks it before
+anything is pushed.
+
+## Run it yourself
+
+You need Node.js 20. To run the verifier you also need `g++`.
+
+```sh
+git clone https://github.com/curiousvolt/invariant.git
+cd invariant
+node tools/serve.mjs
+```
+
+This serves the site at `http://127.0.0.1:8766`. Run `node tools/verify.mjs` to check every lesson.
