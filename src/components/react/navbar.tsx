@@ -1,36 +1,22 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence, useScroll, useMotionValueEvent, useReducedMotion } from 'framer-motion'
 import Link from './link'
 import ThemeToggle from './theme-toggle'
-import { NAV_LINKS, SITE, SOCIAL_LINKS } from '../../consts'
+import MobileMenu from './mobile-menu'
+import { NAV_LINKS, SITE } from '../../consts'
+import type { LatestItem } from '@/lib/menu-latest'
 import { cn } from '@/lib/utils'
 import debounce from 'lodash.debounce'
 import { Button } from '@/components/ui/button'
-import { Menu, X, Github, Linkedin, Mail, Instagram, Rss } from 'lucide-react'
-import type { ComponentType } from 'react'
+import { Menu, X } from 'lucide-react'
 
-const XLogo = ({ className }: { className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-    <path d="M4 4l11.733 16h4.267l-11.733 -16z" />
-    <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
-  </svg>
-)
-
-const SOCIAL_ICONS: Record<string, ComponentType<{ className?: string }>> = {
-  GitHub: Github,
-  LinkedIn: Linkedin,
-  X: XLogo,
-  Instagram,
-  Email: Mail,
-  RSS: Rss,
-}
-
-const Navbar = () => {
+const Navbar = ({ latest = [] }: { latest?: LatestItem[] }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activePath, setActivePath] = useState("/")
   const [hidden, setHidden] = useState(false)
   const { scrollY } = useScroll()
   const shouldReduceMotion = useReducedMotion()
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     if (shouldReduceMotion) return
@@ -105,6 +91,22 @@ const Navbar = () => {
 
 
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const behind = document.querySelectorAll<HTMLElement>('main, footer')
+    behind.forEach((el) => (el.inert = true))
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setMobileMenuOpen(false)
+      menuButtonRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      behind.forEach((el) => (el.inert = false))
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [mobileMenuOpen])
+
   return (
     <>
       <motion.header
@@ -170,6 +172,7 @@ const Navbar = () => {
             <ThemeToggle />
 
               <Button
+                ref={menuButtonRef}
                 variant="ghost"
                 size="icon"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -191,66 +194,12 @@ const Navbar = () => {
 
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
+          <MobileMenu
             key="mobile-menu"
-            initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[55] flex flex-col items-center justify-start bg-background/75 backdrop-blur-2xl backdrop-saturate-150 h-dvh overflow-y-auto"
-          >
-            <div className="mx-auto flex flex-col items-start justify-start min-h-full pt-24 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] px-5 sm:px-6 w-full max-w-5xl">
-              <nav className="flex flex-col items-start justify-start gap-1 w-full" aria-label="Mobile navigation">
-                {NAV_LINKS.map((item) => {
-                  const isActive = activePath.startsWith(item.href) && item.href !== "/";
-                  return (
-                    <div
-                      key={item.href}
-                      className="w-full text-start"
-                    >
-                      <Link
-                        href={item.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={cn(
-                          "dark:text-white text-[22px] sm:text-2xl font-semibold font-custom capitalize dark:hover:text-white/80 transition-colors flex items-center min-h-[44px] w-full py-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-md",
-                          isActive && "text-primary dark:text-primary"
-                        )}
-                      >
-                        <span className="relative inline-block">
-                          {item.label}
-                          <span className="absolute left-0 -bottom-0.5 w-0 h-0.5 bg-neutral-900 dark:bg-white group-hover:w-full transition-all duration-300 motion-reduce:transition-none ease-in-out"></span>
-                        </span>
-                      </Link>
-                    </div>
-                  );
-                })}
-              </nav>
-
-              <div className="mt-auto flex flex-col items-center gap-5 w-full">
-                <div className="flex flex-nowrap items-center justify-center gap-1.5 sm:gap-3 w-full">
-                  {SOCIAL_LINKS.map((link) => {
-                    const Icon = SOCIAL_ICONS[link.label] ?? Rss
-                    return (
-                      <a
-                        key={link.label}
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex size-10 items-center justify-center rounded-full border border-border/60 bg-secondary/30 text-foreground transition-colors motion-reduce:transition-none hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        aria-label={link.label}
-                      >
-                        <Icon className="w-5 h-5" />
-                      </a>
-                    )
-                  })}
-                </div>
-
-                <p className="text-muted-foreground mx-auto text-center text-sm">
-                  &copy; {new Date().getFullYear()} CuriousVolt
-                </p>
-              </div>
-            </div>
-          </motion.div>
+            activePath={activePath}
+            latest={latest}
+            onClose={() => setMobileMenuOpen(false)}
+          />
         )}
       </AnimatePresence>
 
