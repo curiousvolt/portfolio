@@ -7,12 +7,15 @@ import Head from '@/components/Head.astro'
 import Navbar from '@/components/react/navbar'
 import Vivi from '@/components/react/vivi/Vivi'
 import { SITE } from '@/consts'
+import { getLatestMenuItems } from '@/lib/menu-latest'
 import { cn } from '@/lib/utils'
 import { ClientRouter } from 'astro:transitions'
 
 const {
   isWide = false
 } = Astro.props
+
+const latest = await getLatestMenuItems()
 ---
 
 <!doctype html>
@@ -78,7 +81,7 @@ const {
   </Head>
   <body>
     <div class="flex h-fit min-h-screen w-full flex-col gap-y-4 sm:gap-y-6 font-sans">
-      <Navbar client:load transition:persist="site-navbar" />
+      <Navbar client:load transition:persist="site-navbar" latest={latest} />
       <Vivi client:only="react" transition:persist="vivi" />
       <main class="flex grow flex-col animate-fade-in w-full min-w-0" aria-label="Main content" role="main">
         <div
