@@ -212,13 +212,13 @@ const Navbar = () => {
                         href={item.href}
                         onClick={() => setMobileMenuOpen(false)}
                         className={cn(
-                          "dark:text-white text-[22px] sm:text-2xl font-semibold font-custom capitalize dark:hover:text-white/80 transition-colors flex items-center min-h-[44px] w-full py-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-md",
-                          isActive && "text-primary dark:text-primary"
+                          "font-sans text-base font-normal capitalize text-foreground/75 hover:text-foreground transition-colors motion-reduce:transition-none flex items-center min-h-[44px] w-full py-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-md",
+                          isActive && "text-primary hover:text-primary font-medium"
                         )}
                       >
                         <span className="relative inline-block">
                           {item.label}
-                          <span className="absolute left-0 -bottom-0.5 w-0 h-0.5 bg-neutral-900 dark:bg-white group-hover:w-full transition-all duration-300 motion-reduce:transition-none ease-in-out"></span>
+                          <span className="absolute left-0 -bottom-0.5 w-0 h-0.5 bg-current group-hover:w-full transition-all duration-300 motion-reduce:transition-none ease-in-out"></span>
                         </span>
                       </Link>
                     </div>
