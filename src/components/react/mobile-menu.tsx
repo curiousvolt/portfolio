@@ -131,7 +131,7 @@ const MobileMenu = ({ activePath, latest, onClose }: Props) => {
           )}
 
           <nav
-            className="mt-5 grid grid-cols-3 rounded-full border border-foreground/15 bg-foreground/[0.03] p-1"
+            className="mx-auto mt-5 flex w-fit rounded-full border border-foreground/15 bg-foreground/[0.03] p-[3px]"
             aria-label="Mobile navigation"
           >
             {NAV_LINKS.map((item) => {
@@ -144,7 +144,7 @@ const MobileMenu = ({ activePath, latest, onClose }: Props) => {
                   draggable={false}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex min-h-11 items-center justify-center rounded-full text-sm capitalize',
+                    'flex h-8 items-center justify-center rounded-full px-4 text-[13px] capitalize',
                     FOCUS_RING,
                     isActive ? 'bg-foreground/10 font-medium text-primary' : 'text-foreground/75'
                   )}
