@@ -154,7 +154,7 @@ export const AboutContent = ({
         </div>
 
         <p className="text-muted-foreground text-base mt-4 leading-relaxed w-full break-words whitespace-normal">
-          Hi, I&apos;m {SITE.author.split(' ')[0]}. Pre-final-year electrical engineering student who got distracted by software and never quite came back. I like figuring out what&apos;s worth building, then building it. Lately that means AI agents, LLM tooling, and the product questions around them. Occasionally I take a gadget apart to see what&apos;s inside. It usually goes back together.
+          I&apos;m Aman, a third-year Electrical Engineering undergrad at IIT Roorkee. I build stuff, mostly things I wanted and couldn&apos;t find. So far that&apos;s meant learning tools for engineers, products built on AI, and the occasional piece of hardware. Right now I&apos;m experimenting with a few new ideas on my own. Everything I&apos;ve built is here, free to try.
         </p>
 
         <div className="flex flex-nowrap items-center gap-1 sm:gap-2.5 mt-6">
