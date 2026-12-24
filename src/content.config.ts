@@ -25,6 +25,7 @@ const projects = defineCollection({
       description: z.string(),
       tags: z.array(z.string()),
       image: image(),
+      logo: image().optional(), // square mark for the menu card
       link: z.string().url().optional(), // live demo / site
       repo: z.string().url().optional(), // source code
       startDate: z.coerce.date().optional(),
@@ -41,6 +42,7 @@ const sideProjects = defineCollection({
       title: z.string(),
       description: z.string(),
       image: image(),
+      menuIcon: image().optional(), // used only by the mobile menu card
       featured: z.boolean().default(false), // true = full-width highlight card at the top
       isLargeImage: z.boolean().default(false), // true = big cover card, false = compact row with a small icon
       date: z.coerce.date().optional(), // newest first; undated builds go last

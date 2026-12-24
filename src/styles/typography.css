@@ -67,7 +67,7 @@
     }
 
     :not(pre) > code {
-      @apply bg-muted/85 dark:bg-muted text-foreground border border-border/60 dark:border-border/80 relative rounded-md px-1.5 py-0.5 font-mono text-[0.875em] font-medium;
+      @apply bg-muted/85 dark:bg-muted text-foreground border border-border/60 dark:border-border/80 relative rounded-md px-1.5 py-0.5 font-mono text-[0.875em] font-medium whitespace-nowrap;
       @apply [&>span[data-line='']>*]:text-(--shiki-light) dark:[&>span[data-line='']>*]:text-(--shiki-dark);
     }
 
@@ -95,7 +95,10 @@
     }
 
     table {
-      @apply my-10 2xl:my-12 w-full border-collapse rounded-lg text-sm 2xl:text-base shadow-sm block overflow-x-auto max-w-full;
+      @apply my-8 2xl:my-10 block w-fit max-w-full overflow-x-auto rounded-xl border border-border text-sm 2xl:text-base;
+      border-collapse: separate;
+      border-spacing: 0;
+      overscroll-behavior-x: contain;
       -webkit-overflow-scrolling: touch;
     }
 
@@ -104,20 +107,28 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    thead {
-      @apply bg-muted/30 text-foreground font-semibold;
-    }
-
     th {
-      @apply border px-6 2xl:px-7 py-3 2xl:py-3.5 text-left font-medium [&[align=center]]:text-center [&[align=right]]:text-right;
-    }
-
-    tbody tr {
-      @apply border-muted-foreground/20 even:bg-muted/50 odd:bg-muted/30 border-b;
+      @apply bg-secondary text-secondary-foreground border-b-2 border-primary/50 px-4 py-3 text-left text-xs 2xl:text-sm font-semibold uppercase tracking-wider whitespace-nowrap [&[align=center]]:text-center [&[align=right]]:text-right;
     }
 
     td {
-      @apply border px-6 2xl:px-7 py-3 2xl:py-3.5 text-left [&[align=center]]:text-center [&[align=right]]:text-right;
+      @apply border-b border-border/60 px-4 py-3 text-left align-top leading-relaxed [&[align=center]]:text-center [&[align=right]]:text-right;
+    }
+
+    tbody tr:last-child td {
+      @apply border-b-0;
+    }
+
+    tbody tr:nth-child(even) td {
+      @apply bg-muted/50;
+    }
+
+    td.cell-short {
+      @apply whitespace-nowrap;
+    }
+
+    td.cell-long > div {
+      min-width: 14rem;
     }
 
     img,

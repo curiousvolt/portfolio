@@ -66,15 +66,25 @@ const currentConfig = statusConfig[status] || statusConfig.Building
     <span aria-hidden="true" class={SPOTLIGHT_GLOW_CLASS}></span>
     <!-- Image & Status Badge -->
     <div class="aspect-[16/10] w-full overflow-hidden rounded-lg bg-muted relative">
-      <Image
-        alt={project.data.name}
-        src={project.data.image}
-        class="h-full w-full object-cover rounded-none transition-transform duration-500 motion-safe:group-hover:scale-105"
-        loading="lazy"
-        fetchpriority="low"
-        width={600}
-        height={375}
-      />
+      {project.data.image.format === 'svg' ? (
+        <img
+          src={project.data.image.src}
+          alt={project.data.name}
+          class="h-full w-full object-cover rounded-none"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <Image
+          alt={project.data.name}
+          src={project.data.image}
+          class="h-full w-full object-cover rounded-none transition-transform duration-500 motion-safe:group-hover:scale-105"
+          loading="lazy"
+          fetchpriority="low"
+          width={600}
+          height={375}
+        />
+      )}
       <!-- Neutral Frosted Status Pill -->
       <div class="absolute top-2.5 left-2.5 z-10">
         <span
