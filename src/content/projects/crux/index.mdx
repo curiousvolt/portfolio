@@ -16,12 +16,15 @@ yourself, in your own editor. After each stage, tests run on your own computer a
 against a tool that already exists: zlib, SQLite, nats-server or llama.cpp. When a stage passes, the next one
 opens. There is no account and no server: your code, progress and notes stay with you.
 
+There are five courses with 64 stages in all. Each course also ships wrong solutions, 227 of them, and the tests
+must catch every one at the stage meant to catch it.
+
 ## The courses
 
 | Course | You build | Language | Stages | Checked against |
 |---|---|---|---|---|
 | `compression` | Your own gzip, from counting bytes to a `.gz` file real tools can open | Python | 11 | zlib, Python's `gzip` |
-| `crash-db` | A key-value store that survives crashes and power cuts, then a Raft cluster | Python | 14 | SQLite, a linearizability check |
+| `crash-db` | A key-value store that survives crashes and power cuts, then a 3 or 5 member Raft cluster | Python | 14 | SQLite, a linearizability check cross-checked with Porcupine |
 | `msg-bus` | Lock-free queues measured in nanoseconds, then a TCP broker | C++ | 12 | rigtorp's queues, nats-server |
 | `llm-engine` | An inference engine for the real Qwen3-0.6B model | C++ | 14 | llama.cpp, HF Transformers |
 | `agent-energy` | A calculator that predicts the energy of LLM agent designs | Python | 13 | Measured GPU runs |
@@ -57,6 +60,29 @@ code.
 | `python cli/crux.py test` | Tests the stage you are on |
 | `python cli/crux.py status` | Shows every stage, passed or not, and your tries |
 | `python cli/crux.py start <course>` | Opens the local site |
+| `python cli/crux.py list <word>` | Searches the courses |
+| `python cli/crux.py enroll <course>` | Tracks a course; `drop` stops |
+| `python cli/crux.py badge <course>` | Saves your badge when you finish a course |
+| `python cli/crux.py verify <file>` | Checks a badge |
+
+Stages that took many tries go into a review queue, so you can explain them back later.
+
+## Cruxie, the helper
+
+Cruxie is an optional assistant inside the app. It uses your own model and your own key: Claude, OpenAI, Gemini, or
+a local server such as Ollama or LM Studio. The key stays in a file on your computer, is never shown in the page and
+goes only to the provider you chose. Crux works fully without it.
+
+- **It sees what you allow.** The lesson and your latest test result are on by default. Your code and notes are off
+  until you switch them on.
+- **It cannot give answers away early.** The hint and the reference solution reach it only after they unlock, at 7
+  and 10 tries.
+- **Two modes.** Guide helps you pick a course or plan your week. Coach starts when you open a stage, reads the
+  lesson and your test output, and asks before it tells.
+- **Slash commands** such as `/next`, `/hint`, `/goal`, `/review` and `/sources`.
+
+Open it from the button at the bottom right, or press `Ctrl+/`. The website only shows a recorded demo; the chat
+itself runs in the local app.
 
 ## Technical structure
 
