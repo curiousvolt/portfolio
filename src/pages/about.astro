@@ -82,6 +82,10 @@ try {
 } catch (e) {
   console.error("Failed to fetch Github Repos", e);
 }
+
+// menuIcon is only for the mobile menu. It is an SVG, which Astro can't pass to a
+// React island: leaving it in stops the whole page's tabs from starting.
+const aboutSideProjects = sideProjects.map((p) => ({ ...p, data: { ...p.data, menuIcon: undefined } }))
 ---
 
 <Layout>
@@ -95,6 +99,6 @@ try {
     <div class="mb-6 sm:mb-8">
       <Breadcrumbs items={[{ label: 'About', icon: 'lucide:user' }]} />
     </div>
-    <AboutContent client:load initialGraphSvg={graphSvg} totalContributions={totalContributions} contributionYear={new Date().getFullYear()} githubData={githubData} sideProjects={sideProjects} media={media} />
+    <AboutContent client:load initialGraphSvg={graphSvg} totalContributions={totalContributions} contributionYear={new Date().getFullYear()} githubData={githubData} sideProjects={aboutSideProjects} media={media} />
   </div>
 </Layout>
