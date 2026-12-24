@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
-<style>.loop{stroke-dasharray:100 100;animation:draw 4s ease-in-out infinite}
+<style>.orbit{transform-origin:800px 450px;animation:orbit 60s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.loop{stroke-dasharray:100 100;animation:draw 4s ease-in-out infinite}
 .head{animation:head 4s ease-in-out infinite}
 .gem{transform-origin:16px 16px;animation:beat 4s ease-in-out infinite}
 @keyframes draw{0%{stroke-dashoffset:100}55%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
@@ -7,5 +9,27 @@
 @keyframes beat{0%,50%,70%,100%{transform:scale(1)}60%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 <rect width="1600" height="900" fill="#17171a"/>
+<!--bg-->
+<defs>
+<pattern id="fine" x="0" y="10" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="2"/></pattern>
+<radialGradient id="fade" cx="800" cy="450" r="820" gradientUnits="userSpaceOnUse"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></radialGradient>
+<radialGradient id="glow" cx="800" cy="450" r="520" gradientUnits="userSpaceOnUse"><stop stop-color="#8FA98F" stop-opacity=".34"/><stop offset="1" stop-color="#8FA98F" stop-opacity="0"/></radialGradient>
+<mask id="m"><rect width="1600" height="900" fill="url(#fade)"/></mask>
+</defs>
+<g mask="url(#m)">
+<rect width="1600" height="900" fill="url(#fine)"/>
+<rect width="1600" height="900" fill="url(#glow)"/>
+<g fill="none" stroke-width="2.5">
+<circle cx="800" cy="450" r="330" stroke="#8FA98F" stroke-opacity=".45"/>
+<circle class="orbit" cx="800" cy="450" r="410" stroke="#C98F7E" stroke-opacity=".55" stroke-dasharray="4 22" stroke-linecap="round"/>
+<path d="M800 0V120M800 780V900M0 450H360M1240 450H1600" stroke="#8FA98F" stroke-opacity=".35"/>
+<g stroke="#C98F7E" stroke-opacity=".8"><path d="M226 130h28M240 116v28"/><path d="M1346 130h28M1360 116v28"/><path d="M226 770h28M240 756v28"/><path d="M1346 770h28M1360 756v28"/></g>
+<path d="M330 250l46 46-46 46-46-46z" stroke="#8FA98F" stroke-opacity=".6"/>
+<rect x="1236" y="560" width="76" height="76" rx="6" stroke="#8FA98F" stroke-opacity=".6"/>
+<circle cx="1280" cy="280" r="30" stroke="#C98F7E" stroke-opacity=".6"/>
+<path d="M330 570l44 76h-88z" stroke="#C98F7E" stroke-opacity=".6"/>
+</g>
+</g>
+<!--/bg-->
 <g transform="translate(560 210) scale(15)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="loop" pathLength="100" d="M27 16v4a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7v-8a7 7 0 0 1 7-7h8" stroke="#8FA98F" stroke-width="3"/><path class="head" d="m18 1.8 4.2 3.2-4.2 3.2" stroke="#8FA98F" stroke-width="3"/><path class="gem" d="m16 10.5 5.5 5.5-5.5 5.5-5.5-5.5z" fill="#C98F7E"/></g>
 </svg>

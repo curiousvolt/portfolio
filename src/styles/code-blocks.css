@@ -1,4 +1,9 @@
 /* Code blocks: every block gets a top bar, and the copy button sits in it, clear of the code */
+/* same soft corners as the tables */
+.prose .expressive-code {
+  --ec-brdRad: 0.75rem;
+}
+
 .prose .expressive-code .frame .header {
   display: flex;
   align-items: center;
