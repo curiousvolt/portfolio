@@ -12,7 +12,8 @@ export interface LatestItem {
 
 // Square thumbnail for the mobile menu cards
 const thumbnail = async (src?: ImageMetadata) =>
-  src ? (await getImage({ src, width: 320, height: 320, fit: 'cover' })).src : undefined
+  // SVG logos are already square and sharp at any size
+  !src ? undefined : src.format === 'svg' ? src.src : (await getImage({ src, width: 320, height: 320, fit: 'cover' })).src
 
 /** Newest project, weekend build and blog post, for the mobile menu. */
 export async function getLatestMenuItems(): Promise<LatestItem[]> {
@@ -27,7 +28,7 @@ export async function getLatestMenuItems(): Promise<LatestItem[]> {
     items.push({
       title: project.data.name,
       href: `/projects/${project.id}`,
-      image: await thumbnail(project.data.image),
+      image: await thumbnail(project.data.logo ?? project.data.image),
     })
   }
   if (build) {
@@ -36,7 +37,7 @@ export async function getLatestMenuItems(): Promise<LatestItem[]> {
     items.push({
       title: build.data.title,
       href: link?.url ?? '/about',
-      image: await thumbnail(build.data.image),
+      image: await thumbnail(build.data.menuIcon ?? build.data.image),
       external: Boolean(link),
     })
   }

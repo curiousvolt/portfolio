@@ -45,6 +45,20 @@ function rehypeDemoteH1AndStripTitle() {
   }
 }
 
+// Tables scroll sideways on small screens: text-heavy cells get a readable width, short ones stay on one line
+function rehypeTableCells() {
+  const text = (node: any): string => node.value ?? (node.children ?? []).map(text).join('')
+  const walk = (node: any) => {
+    if (node.tagName === 'td') {
+      const long = text(node).length > 28
+      node.properties.className = [long ? 'cell-long' : 'cell-short']
+      if (long) node.children = [{ type: 'element', tagName: 'div', properties: {}, children: node.children }]
+    }
+    node.children?.forEach(walk)
+  }
+  return walk
+}
+
 export default defineConfig({
   site: 'https://curiousvolt.com',
 
@@ -59,7 +73,7 @@ export default defineConfig({
     plugins: [pluginFrames(), pluginCollapsibleSections(), pluginLineNumbers()],
     useDarkModeMediaQuery: true,
     defaultProps: {
-      wrap: true,
+      wrap: false,
       collapseStyle: 'collapsible-auto',
       overridesByLang: {
         'ansi,bat,bash,batch,cmd,console,powershell,ps,ps1,psd1,psm1,sh,shell,shellscript,shellsession,text,zsh':
@@ -114,6 +128,7 @@ export default defineConfig({
       rehypeDemoteH1AndStripTitle,
       rehypeHeadingIds,
       rehypeKatex,
+      rehypeTableCells,
     ],
     remarkPlugins: [remarkMath, remarkEmoji, remarkSectionize],
   },

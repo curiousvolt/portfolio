@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<style>.loop{stroke-dasharray:100 100;animation:draw 4s ease-in-out infinite}
+.head{animation:head 4s ease-in-out infinite}
+.gem{transform-origin:16px 16px;animation:beat 4s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:100}55%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+@keyframes head{0%,45%{opacity:0}55%,88%{opacity:1}100%{opacity:0}}
+@keyframes beat{0%,50%,70%,100%{transform:scale(1)}60%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<rect width="1600" height="900" fill="#17171a"/>
+<g transform="translate(560 210) scale(15)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="loop" pathLength="100" d="M27 16v4a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7v-8a7 7 0 0 1 7-7h8" stroke="#8FA98F" stroke-width="3"/><path class="head" d="m18 1.8 4.2 3.2-4.2 3.2" stroke="#8FA98F" stroke-width="3"/><path class="gem" d="m16 10.5 5.5 5.5-5.5 5.5-5.5-5.5z" fill="#C98F7E"/></g>
+</svg>

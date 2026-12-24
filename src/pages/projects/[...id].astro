@@ -110,17 +110,21 @@ const currentStatus = statusConfig[status] || statusConfig.Building
           </h1>
 
           <div class="mt-4 mb-4 sm:my-6 rounded-xl overflow-hidden w-full aspect-video border border-border/50 bg-muted">
-            <Image
-              src={project.data.image}
-              alt={project.data.name}
-              class="w-full h-full object-cover rounded-none"
-              format="webp"
-              fetchpriority="high"
-              loading="eager"
-              decoding="async"
-              width={1200}
-              height={800}
-            />
+            {project.data.image.format === 'svg' ? (
+              <img src={project.data.image.src} alt={project.data.name} class="w-full h-full object-cover rounded-none" />
+            ) : (
+              <Image
+                src={project.data.image}
+                alt={project.data.name}
+                class="w-full h-full object-cover rounded-none"
+                format="webp"
+                fetchpriority="high"
+                loading="eager"
+                decoding="async"
+                width={1200}
+                height={800}
+              />
+            )}
           </div>
 
           <div class="flex flex-wrap items-center justify-start gap-2">

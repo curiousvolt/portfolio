@@ -1,0 +1,58 @@
+/* Code blocks: every block gets a top bar, and the copy button sits in it, clear of the code */
+.prose .expressive-code .frame .header {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+}
+
+.prose .expressive-code .frame:not(.is-terminal):not(.has-title) .header {
+  background: var(--ec-frm-trmTtbBg);
+  border: var(--ec-brdWd) solid var(--ec-brdCol);
+  border-bottom: none;
+  border-radius: var(--header-border-radius) var(--header-border-radius) 0 0;
+}
+
+.prose .expressive-code .frame:not(.has-title) pre {
+  border-top: none;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.prose .expressive-code .frame .copy {
+  inset-block-start: 0.375rem;
+  inset-inline-end: 0.375rem;
+}
+
+.prose .expressive-code .frame .copy button {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+/* a finger-sized target around the small button */
+.prose .expressive-code .frame .copy button::before {
+  inset: -0.375rem;
+  border: 0;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.prose .expressive-code .frame .copy button div {
+  display: none;
+}
+
+.prose .expressive-code .frame .copy button::after {
+  margin: 0.375rem;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2.5'/%3E%3Cpath d='M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2.5'/%3E%3Cpath d='M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.prose .expressive-code .frame .copy button:hover,
+.prose .expressive-code .frame .copy button:focus-visible {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
