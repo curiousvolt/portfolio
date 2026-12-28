@@ -17,8 +17,8 @@ yourself, in your own editor. After each stage, tests run on your own computer a
 against a tool that already exists: zlib, SQLite, nats-server or llama.cpp. When a stage passes, the next one
 opens. There is no account and no server: your code, progress and notes stay with you.
 
-There are five courses with 64 stages in all. Each course also ships wrong solutions, 227 of them, and the tests
-must catch every one at the stage meant to catch it.
+There are six courses with 79 stages in all. Each course also ships deliberately wrong solutions, and the
+tests must catch every one at the stage meant to catch it.
 
 ## The courses
 
@@ -29,10 +29,12 @@ must catch every one at the stage meant to catch it.
 | `msg-bus` | Lock-free queues measured in nanoseconds, then a TCP broker | C++ | 12 | rigtorp's queues, nats-server |
 | `llm-engine` | An inference engine for the real Qwen3-0.6B model | C++ | 14 | llama.cpp, HF Transformers |
 | `agent-energy` | A calculator that predicts the energy of LLM agent designs | Python | 13 | Measured GPU runs |
+| `backtester` | An event-driven backtester that cannot peek at future prices | Python | 15 | backtrader, scikit-learn |
 
 ## Start a course
 
-You need Python 3.14 and Git. The two C++ courses also need g++. These lines download only the gzip course:
+You need Python 3.14 and Git. The message bus course also needs g++, and the backtester needs one Python
+package from stage 11. These lines download only the gzip course:
 
 ```sh
 git clone --filter=blob:none --sparse https://github.com/curiousvolt/crux
@@ -89,7 +91,7 @@ itself runs in the local app.
 
 The runner starts your program as a separate process and checks its output, so the tests do not care how your
 code is organised. Speed stages compare you with the real tool on the same machine, as a ratio, so the bar is
-fair on slow and fast computers alike. Everything runs on the Python standard library.
+fair on slow and fast computers alike.
 
 ```
 cli/            the crux command, the stage runner and the local site's server
@@ -126,8 +128,3 @@ This passes only when the reference solution passes every stage and every broken
 it says. If a broken one slips through, the test has a hole. Then add the course to the CI matrix, the README
 table and the guide, and open a pull request. The full steps are in
 [CONTRIBUTING.md](https://github.com/curiousvolt/crux/blob/main/CONTRIBUTING.md).
-
-## Platforms
-
-Windows runs all five courses. Linux runs `compression`, `crash-db` and `agent-energy`; the two C++ courses are
-not there yet. `llm-engine` downloads a 639 MB model once and needs a processor with AVX2.
