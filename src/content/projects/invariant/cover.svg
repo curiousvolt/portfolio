@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
-<style>.bar{animation:settle 4s infinite}
-@keyframes settle{0%,20%{transform:translateY(0);animation-timing-function:cubic-bezier(.3,0,.2,1)}40%,55%{transform:translateY(-12px);animation-timing-function:cubic-bezier(.5,0,1,.6)}70%{transform:translateY(0);animation-timing-function:cubic-bezier(0,.4,.5,1)}77%{transform:translateY(-2px);animation-timing-function:cubic-bezier(.5,0,1,.6)}84%,100%{transform:translateY(0)}}
+<style>.bar{animation:settle 4s ease-in-out infinite}
+@keyframes settle{0%,35%,75%,100%{transform:translateY(0)}55%{transform:translateY(2.5px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 <rect width="1600" height="900" fill="#17171a"/>
 <!--bg-->
